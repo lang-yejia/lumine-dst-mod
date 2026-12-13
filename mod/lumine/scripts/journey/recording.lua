@@ -104,6 +104,11 @@ function Recording.New(journey)
     return setmetatable({journey = journey, pending = {}, issues = {}, next_id = 1}, Recording)
 end
 
+function Recording:GuideStatus(id)
+    if self.active then return self.active.id == id and "recording" or "other_recording" end
+    if #self.pending >= CAPACITY then return "return_full" end
+end
+
 function Recording:Begin(item, target)
     if not TheWorld.ismastersim then return false end
     local owner = self.journey.inst

@@ -1,0 +1,2278 @@
+{
+  "ai_context_version": 5,
+  "answer_generation": {
+    "kinds": [
+      "live",
+      "history",
+      "reported",
+      "unknown",
+      "handbook",
+      "action",
+      "progress",
+      "blocker"
+    ],
+    "lifetime": 8,
+    "link_kinds": {
+      "下一步：": "action",
+      "优先考虑：": "action",
+      "你登记的是：": "reported",
+      "先看眼下。": "live",
+      "再补一条手册信息。": "handbook",
+      "按手册，": "handbook",
+      "目前核实到的是：": "live",
+      "至于过去的记录，": "history",
+      "说到常见位置，": "handbook",
+      "这趟先这样安排。": "action"
+    },
+    "links": [
+      "先看眼下。",
+      "目前核实到的是：",
+      "这趟先这样安排。",
+      "出发前，",
+      "接下来，",
+      "准备时，",
+      "下一步：",
+      "优先考虑：",
+      "再看准备。",
+      "还有一项要确认。",
+      "还有这点要留意。",
+      "至于过去的记录，",
+      "作为参考，",
+      "你登记的是：",
+      "按手册，",
+      "说到常见位置，",
+      "再补一条手册信息。",
+      "另外，",
+      "相关条件是：",
+      "分开看会更清楚。",
+      "先处理这项。",
+      "另一项是：",
+      "如果你打算继续，"
+    ],
+    "max_card_bytes": 540,
+    "max_cards": 36,
+    "max_page_bytes": 540,
+    "max_pages": 9,
+    "version": 2
+  },
+  "bundle_goal": "question_bundle",
+  "bundle_limit": 3,
+  "content_rev": "e3bd4c7f9b1734bc0912b9e1e050c6ca0f97f317931bc00a3de7d8d4c1c697f5",
+  "documents": [
+    {
+      "id": "boss/alterguardian_phase1_lunarrift",
+      "jump": {
+        "id": "alterguardian_phase1_lunarrift",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 月亮裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "天体仇灵 天体仇灵 alterguardian_phase1_lunarrift celestial revenant   gestalt_cage 幻灵捕获器 ",
+      "text": "珍珠原先居住的隐士岛，完成瓦器人场地的六个捕获器位置。 布置六只捕获的小型幻灵后出现。首次保证至少一只地面类和一只飞行类。击败后立即用空幻灵捕获器收纳。 至少留一个空捕获器，护甲、治疗和移动空间。 避开滚动冲撞；削减到可捕获状态后靠近使用捕获器。 被捕获的天体仇灵是瓦器人激活条件。 首次交给瓦格斯塔夫，复战时装入机体。",
+      "title": "天体仇灵"
+    },
+    {
+      "id": "boss/alterguardian_phase3",
+      "jump": {
+        "id": "alterguardian_phase3",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 月亮裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "天体英雄 天体英雄 alterguardian_phase3 天体冠军 celestial champion  月亮 boss moonstorm_static_item   moonglass_charged   moonrockseed   alterguardianhat  ",
+      "text": "月岛三座祭坛围成的月能虹吸器区域。 完成三祭坛、月亮风暴和虹吸器三阶段工程。最后安装静电、充能月亮碎片与天体宝球，召出三阶段天体英雄。 多组护甲、位移、治疗，提前清空场地。 逐段应对滚动冲撞、尖刺和第三阶段光束，转阶段时补给。 击碎战后遗留物获得启迪之冠、强化天体宝球和祭坛零件。 带一枚启迪碎片给瓦格斯塔夫，继续裂隙与海岛工程。",
+      "title": "天体英雄"
+    },
+    {
+      "id": "boss/alterguardian_phase4_lunarrift",
+      "jump": {
+        "id": "alterguardian_phase4_lunarrift",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 月亮裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "天体后裔 天体后裔 alterguardian_phase4_lunarrift celestial scion   purebrilliance   lunar_seed  ",
+      "text": "瓦器人战后的同一座隐士岛。 打完瓦器人后在岛上继续应战。作为独立战斗阶段从瓦器人残体的剧情中登场。 从瓦器人战留足剩余护甲、武器和治疗。 持续移动躲避地面月能区，关注自身位置和月能形态。 掉落天体宝石、纯粹辉煌、电线和齿轮。天体宝石可升级启迪之冠。 首次击败解锁后续瓦器人重建与月亮装备路线。",
+      "title": "天体后裔"
+    },
+    {
+      "id": "boss/antlion",
+      "jump": {
+        "id": "antlion",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 季节巨兽",
+      "source": "journey/boss_guides.lua",
+      "terms": "蚁狮 蚁狮 antlion   heatrock   deserthat   townportaltalisman  ",
+      "text": "夏季绿洲沙漠，沙尘暴里寻找蚁狮。 夏季自然出现。先在绿洲钓鱼寻找防沙装备蓝图，用防沙护目镜穿过风沙。普通贡品可延后灾害，交给它极热或极冷的暖石会开战。 防沙护目镜、降温、护甲与治疗。 避开沙刺预警，战斗期间会被沙墙围在场内。 掉落沙之石、沙块和蚁狮相关蓝图。 沙之石可用于懒人传送塔。",
+      "title": "蚁狮"
+    },
+    {
+      "id": "boss/bat_boss",
+      "jump": {
+        "id": "bat_boss",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 洞穴与遗迹",
+      "source": "journey/boss_guides.lua",
+      "terms": "猎犬蝠鲼 猎犬蝠鲼 bat_boss   ",
+      "text": "洞穴墙壁上的蝠鲼洞，留意洞口的呼声。 发现有反应的洞后调查并留在附近，等成体出洞。要走暗影线就先带可腐化的友方织影者来。 远离其他蝙蝠，备头灯、护甲和治疗。 防俯冲与召来的小蝙蝠，避免边跑边引进其他怪。 普通形态可取得制作头部装备的蝠鲼相关材料。 先腐化再击败，才有仪式用喉头。",
+      "title": "猎犬蝠鲼"
+    },
+    {
+      "id": "boss/bat_boss_shadow",
+      "jump": {
+        "id": "bat_boss_shadow",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 暗影裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "腐化猎犬蝠鲼 腐化猎犬蝠鲼 bat_boss_shadow   atrium_ritual_organ_bat 枯萎喉头 ",
+      "text": "洞穴蝠鲼洞，先找到活着的猎犬蝠鲼。 开启钥石仪式。持有燃料的暗影香炉，领友方织影者接近活体，等腐化结束再开战。 头灯、位面武器、护甲和治疗。 躲开俯冲及伴随的小怪，避免在洞口被围。 枯萎喉头是三种祭品之一。 保留一件，和钳爪、内脏带回远古大门。",
+      "title": "腐化猎犬蝠鲼"
+    },
+    {
+      "id": "boss/bearger",
+      "jump": {
+        "id": "bearger",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 季节巨兽",
+      "source": "journey/boss_guides.lua",
+      "terms": "熊獾 熊獾 bearger 普通熊獾 normal bearger regular bearger   bearger_fur  ",
+      "text": "秋季地表，听到咆哮后在玩家活动区域附近出现。 自然袭击受世界设置和季节计时影响。先转移地上的食物，再把熊獾引到营地外。无召唤材料。 护甲、治疗，地上别散放补给。 砸地会毁坏设施并可打落武器。引它穿林前先确认树精与逃跑路线。 厚毛可制保暖衣物或保鲜背包。 月亮裂隙开启后，死亡的熊獾可能被附身。",
+      "title": "熊獾"
+    },
+    {
+      "id": "boss/beequeen",
+      "jump": {
+        "id": "beequeen",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 地表强敌",
+      "source": "journey/boss_guides.lua",
+      "terms": "蜂后 蜂后 beequeen bee queen   hammer   royal_jelly   hivehat  ",
+      "text": "地表草原的巨大蜂巢，可从地形或地图标记辨认。 带锤子砸击巨大蜂巢，直到蜂后出来。通常不需要额外贡品，先清理场地再继续敲。 养蜂帽、备用护甲、回血；独行时留出拉开卫兵的路线。 避开蜂蜜黏地和冲锋的嗡嗡蜜蜂，趁蜂后落单输出。 蜂王浆可做糖豆，蜂王冠可应对部分理智压力；还有打包纸蓝图。 把蜂王浆留给派蒙登记，完成后可取回烹饪。",
+      "title": "蜂后"
+    },
+    {
+      "id": "boss/charlie_boss",
+      "jump": {
+        "id": "charlie_boss",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 暗影裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "暗影女王 暗影女王 charlie_boss 查理 shrouded queen   atrium_ritual_organ_bat 枯萎喉头  atrium_ritual_organ_rocky 枯萎钳爪  atrium_ritual_organ_worm 枯萎内脏 ",
+      "text": "洞穴远古大门的仪式场。 交钥石开启仪式，收集三种不同腐化器官，在大门周围三个圆圈各放一件。仪式完成后进入战斗。 带两场战斗所需的位面装备、治疗、光源与补给。 避开暗影波与藤蔓，注意场边限制和暗影手。 推进大门下方战斗；流程内可获得女王容颜、国王权杖与女王火炬。 女王战结束后随剧情进入暗影憎恶场地。",
+      "title": "暗影女王"
+    },
+    {
+      "id": "boss/crabking",
+      "jump": {
+        "id": "crabking",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 海洋与岛屿",
+      "source": "journey/boss_guides.lua",
+      "terms": "帝王蟹 帝王蟹 crabking   hermit_pearl 珍珠之泪  purplegem  其余为可选宝石 winch   moon_altar_crown  ",
+      "text": "深海航行寻找海上的帝王蟹雕像，可用探测仪辅助定位。 凑满 9 个宝石槽触发。推进月亮线时，把珍珠之泪算进 9 槽之一，其余 8 槽用宝石；先放珍珠再补齐。 船补丁、备用桨、防具和回复。先整理甲板。 宝石会改变能力，注意水炮、蟹钳和冰墙；先处理妨碍修船的敌人。 嵌珍珠击败后取得沉底的天体贡品与破裂的珍珠；用夹夹绞盘打捞。 带贡品去月岛，在第三处裂隙组装。",
+      "title": "帝王蟹"
+    },
+    {
+      "id": "boss/daywalker",
+      "jump": {
+        "id": "daywalker",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 洞穴与遗迹",
+      "source": "journey/boss_guides.lua",
+      "terms": "梦魇疯猪 梦魇疯猪 daywalker   pickaxe   dreadstone 绝望石 ",
+      "text": "洞穴深处寻找被绝望石柱束缚的疯猪。 先用镐敲掉三根裂柱的大理石外壳，再用能进行强力作业的镐具快速敲三根，使它们同时振动，疯猪才会挣脱。 亮光、备用护甲和回血，可用多用斧镐或亮茄粉碎者撼动露出的柱子。 躲扑击及连段，不要一直背靠柱子或墙壁。 绝望石、纯粹恐惧和相关防具蓝图。 绝望石也是修复远古大门的材料。",
+      "title": "梦魇疯猪"
+    },
+    {
+      "id": "boss/daywalker2",
+      "jump": {
+        "id": "daywalker2",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 事件与狩猎",
+      "source": "journey/boss_guides.lua",
+      "terms": "拾荒疯猪 拾荒疯猪 daywalker2   wagpunk_bits  ",
+      "text": "地表垃圾场布景，寻找埋在废料堆里的疯猪。 击败梦魇疯猪约十天后，到地表垃圾场反复翻找摇摇欲坠的垃圾堆，把它引出来。 护甲和治疗，保留场边空地。 躲开扑击与抛落的垃圾，观察它拾荒后获得的新攻击。 废料、齿轮及拾荒装备；废料可用于月亮线机械设施。 提前储备废料给月能虹吸器和海岛工程。",
+      "title": "拾荒疯猪"
+    },
+    {
+      "id": "boss/deerclops",
+      "jump": {
+        "id": "deerclops",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 季节巨兽",
+      "source": "journey/boss_guides.lua",
+      "terms": "独眼巨鹿 独眼巨鹿 deerclops 巨鹿 普通巨鹿 普通独眼巨鹿 regular deerclops normal deerclops   deerclops_eyeball  ",
+      "text": "冬季地表，留意玩家附近的吼声与角色预警。 启用巨鹿的默认世界会在冬季安排袭击。听到连续吼声，带光源与热源离开基地，等它在空旷处现身。自然出现，无召唤材料。 保暖衣物、照明、护甲与恢复理智的食物。 面向它的冰冻范围攻击结束后再回身，留意近身理智流失。 眼球可做眼球伞或眼球炮塔。 眼球亦是旅行手册证物，可记录后取回。",
+      "title": "独眼巨鹿"
+    },
+    {
+      "id": "boss/dragonfly",
+      "jump": {
+        "id": "dragonfly",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 地表强敌",
+      "source": "journey/boss_guides.lua",
+      "terms": "龙蝇 龙蝇 dragonfly   dragon_scales 龙蝇鳞片  panflute  ",
+      "text": "龙蝇沙漠的岩浆池群，区别于有绿洲的沙漠。 岩浆池群的常驻首领。到达后直接交战，无召唤材料。默认被击败约 20 天后由当地生成器刷新。 多备护甲和治疗，可准备排箫及阻隔岩浆虫的墙。 龙蝇飞去岩浆池时处理幼虫；幼虫阶段后留意暴怒与火焰范围攻击。 鳞片可做鳞甲、龙鳞火炉或鳞片箱；也有宝石和可能的岩浆虫卵。 有鳞片可登记此章，也可准备遗迹与高阶装备。",
+      "title": "龙蝇"
+    },
+    {
+      "id": "boss/eyeofterror",
+      "jump": {
+        "id": "eyeofterror",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 事件与狩猎",
+      "source": "journey/boss_guides.lua",
+      "terms": "恐怖之眼 恐怖之眼 eyeofterror   terrarium   eyemaskhat  ",
+      "text": "地表泰拉瑞亚联动布景中的宝箱。 带出盒中泰拉，放在地面激活，等夜间召唤。日出尚未击败可在后续夜间继续。 照明、护甲与治疗，安排足够的夜间作战空间。 躲开直冲；处理眼球小怪，并留意低血量冲锋加速。 眼面具可喂食修复，另有乳白物与草图。 休整后可用噩梦燃料转换成双子魔眼召唤。",
+      "title": "恐怖之眼"
+    },
+    {
+      "id": "boss/gestalt_guard_evolved",
+      "jump": {
+        "id": "gestalt_guard_evolved",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 月亮裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "敌意虚影 敌意虚影 gestalt_guard_evolved   alterguardianhat   lunar_seed   moonglass_charged  ",
+      "text": "天体后裔之后的地表月亮裂隙活动区。 给启迪之冠装满五颗天体宝石并戴上，在地上放三枚充能月亮碎片，等待它们转化成敌意虚影。 位面武器、位面防具与治疗。 看清冲击方向，保持移动空间。瓦器人任务可另找普通或高阶幻灵。 掉落月亮相关材料。 也可继续探索月亮裂隙的亮茄与月亮食草兽。",
+      "title": "敌意虚影"
+    },
+    {
+      "id": "boss/klaus",
+      "jump": {
+        "id": "klaus",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 事件与狩猎",
+      "source": "journey/boss_guides.lua",
+      "terms": "克劳斯 克劳斯 klaus   deer_antler1  鹿角（任一形态） klaussackkey  ",
+      "text": "冬季地表森林或落叶林，寻找赃物袋与无眼鹿。 让已长角的普通无眼鹿撞树取得鹿角，用鹿角开赃物袋召唤。击败克劳斯后再用真正掉落的钥匙开袋。 保暖、照明、备用护甲及治疗。 避开随行宝石鹿的范围法术；别击杀随行鹿，以免克劳斯强化。 真钥匙可开启赃物袋获得多种贵重材料。雕像草图可交给派蒙。 等后续冬季回访，或寻找暗影棋子。",
+      "title": "克劳斯"
+    },
+    {
+      "id": "boss/leif",
+      "jump": {
+        "id": "leif",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 地表强敌",
+      "source": "journey/boss_guides.lua",
+      "terms": "树精守卫 树精守卫 leif   pinecone   livinglog  ",
+      "text": "砍伐常青树的区域，附近树木可能活化。 持续砍伐常青树触发概率判定，也可能在其他生物破坏林木后出现。无固定召唤物。 清理退路，备长矛或更好的武器。想停战时带松果。 攻击慢而重。保持走打节奏；在它附近种松果有机会安抚。 活木可制魔法工具和装备。 分出活木发展魔法，或继续寻找遗迹。",
+      "title": "树精守卫"
+    },
+    {
+      "id": "boss/lordfruitfly",
+      "jump": {
+        "id": "lordfruitfly",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 事件与狩猎",
+      "source": "journey/boss_guides.lua",
+      "terms": "果蝇王 果蝇王 lordfruitfly   fruitflyfruit  ",
+      "text": "有成熟作物的农田。 种出一片成熟作物，等待世界的果蝇王生成计时达到条件。作物腐烂会推进到访，成熟作物不足时继续扩种。 护甲和武器，留出绕开田地的通道。 处理干扰作物的小果蝇，避免让它们持续骚扰农田。 友好果蝇果实会带来可照料作物的友好果蝇。 留果实在农田附近，也可比较模组兰纳罗小屋。",
+      "title": "果蝇王"
+    },
+    {
+      "id": "boss/lunar_grazer",
+      "jump": {
+        "id": "lunar_grazer",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 月亮裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "月亮食草兽 月亮食草兽 lunar_grazer   gestalt_cage 幻灵捕获器 ",
+      "text": "地表月亮裂隙周围。 开启月亮裂隙后观察裂隙活动。用于瓦器人任务时，带空捕获器并按目标状态捕捉。 位面防具、治疗与空捕获器。 避开冲刺路径，想捕获时保留操作所需的机会。 可装入捕获器作为飞行类瓦器人部件来源。 带回隐士岛，按首次或复战条件使用。",
+      "title": "月亮食草兽"
+    },
+    {
+      "id": "boss/lunarthrall_plant",
+      "jump": {
+        "id": "lunarthrall_plant",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 月亮裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "亮茄 亮茄 lunarthrall_plant   lunarplant_husk  ",
+      "text": "地表月亮裂隙开启后被附身的植物。 观察裂隙释放的幻灵及被侵染的植物；找到成形的亮茄后可迎战，无须召唤贡品。 位面武器、备用护甲和治疗。 留意触须夹击，先在外围观察攻击范围再接近。 亮茄外壳可供亮茄工坊的装备与工具使用。 收集纯粹辉煌与外壳，为后续首领准备位面装备。",
+      "title": "亮茄"
+    },
+    {
+      "id": "boss/malbatross",
+      "jump": {
+        "id": "malbatross",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 海洋与岛屿",
+      "source": "journey/boss_guides.lua",
+      "terms": "邪天翁 邪天翁 malbatross   malbatross_beak   malbatross_feather  ",
+      "text": "深海鱼群附近，观察波纹和大型海鸟活动。 到符合条件的鱼群附近航行或钓鱼，鱼群交互可触发生成判定。离开或击败后受世界的生成计时控制。 能转向的船、桨、维修材料与护甲。 避开俯冲，注意掀浪与船的漂移，留补丁处理漏水。 喙与羽毛可制作飞翼风帆。 改良船只后再挑战帝王蟹或远航月岛。",
+      "title": "邪天翁"
+    },
+    {
+      "id": "boss/minotaur",
+      "jump": {
+        "id": "minotaur",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 洞穴与遗迹",
+      "source": "journey/boss_guides.lua",
+      "terms": "远古守护者 远古守护者 minotaur 犀牛 远古犀牛  迷宫 atrium_key 远古钥匙  minotaurhorn  ",
+      "text": "沿洞穴的苔藓区域进入遗迹，寻找迷宫尽头。 首次进入迷宫深处会找到常驻守护者。无需召唤材料；击败后可检查宝箱并拾取远古钥匙。 提灯、燃料、护甲、治疗，观察可侧移的走廊。 躲冲撞并利用障碍，留意落石。 远古钥匙开启远古大门；守护者之角可制作眼球炮塔。 带钥匙寻找触手通往的暗影中庭。",
+      "title": "远古守护者"
+    },
+    {
+      "id": "boss/moose",
+      "jump": {
+        "id": "moose",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 季节巨兽",
+      "source": "journey/boss_guides.lua",
+      "terms": "麋鹿鹅 麋鹿鹅 moose 鹿鹅 鹅鹿   goose_feather  ",
+      "text": "春天，常见于池塘附近有巢迹的位置。 入春检查预先生成的巢位。巢附近可自然出现成体与蛋，无需投放材料。靠近或攻击会引发交战。 防雨、治疗、开阔的撤退方向。 吼声可打掉手持武器。成体倒下后留意幼崽冲锋与雷击。 绒羽可制作羽毛扇和旋风扇。 可把绒羽交给派蒙记录春季首领遭遇。",
+      "title": "麋鹿鹅"
+    },
+    {
+      "id": "boss/mutatedbearger",
+      "jump": {
+        "id": "mutatedbearger",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 月亮裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "装甲熊獾 装甲熊獾 mutatedbearger 附身熊獾 变异熊獾 armored bearger possessed bearger mutated bearger   coolant   purebrilliance  ",
+      "text": "地表普通熊獾死亡的位置。 在地表有活跃月亮裂隙时，在陆地击败普通熊獾并避免点燃尸体。月能幻灵有机会附身，把它变成装甲熊獾。 备用护甲、位面武器和治疗。 留意冲撞、震地和抛射物，不在墙角打。 纯粹辉煌和冷却液可用于亮茄装备制作。 观察裂隙附近其他附身活动。",
+      "title": "装甲熊獾"
+    },
+    {
+      "id": "boss/mutateddeerclops",
+      "jump": {
+        "id": "mutateddeerclops",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 月亮裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "晶体独眼巨鹿 晶体独眼巨鹿 mutateddeerclops 附身巨鹿 附身独眼巨鹿 被附身的巨鹿 晶体巨鹿 水晶巨鹿 变异巨鹿 变异独眼巨鹿 变异的独眼巨鹿 possessed deerclops crystal deerclops mutated deerclops crystal-eyed deerclops   coolant   purebrilliance  ",
+      "text": "地表普通巨鹿死亡的位置。 在地表有活跃月亮裂隙时，在陆地击败普通巨鹿并避免点燃尸体。月能幻灵有机会附身，把它变成晶体独眼巨鹿。 保暖、备用护甲和位面武器。 在冰晶与冻结区域成形前拉开，留意附身后的攻击范围。 纯粹辉煌和可用于亮茄加工的冷却液。 继续寻找其他可附身的巨兽。",
+      "title": "晶体独眼巨鹿"
+    },
+    {
+      "id": "boss/mutatedwarg",
+      "jump": {
+        "id": "mutatedwarg",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 月亮裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "附身座狼 附身座狼 mutatedwarg 变异座狼 possessed varg possessed warg mutated warg   coolant   purebrilliance  ",
+      "text": "地表普通座狼死亡的位置。 在地表有活跃月亮裂隙时，沿足迹找到普通座狼，在陆地击败它并避免点燃尸体。月能幻灵有机会附身。 位面武器、治疗和清理猎犬群的手段。 留意地面冰效与新出现的猎犬，先把包围打出缺口。 纯粹辉煌、冷却液及月亮相关材料。 带材料回亮茄工坊准备后续月亮挑战。",
+      "title": "附身座狼"
+    },
+    {
+      "id": "boss/rocky_boss",
+      "jump": {
+        "id": "rocky_boss",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 洞穴与遗迹",
+      "source": "journey/boss_guides.lua",
+      "terms": "岩石大师 岩石大师 rocky_boss   armor_rocky  ",
+      "text": "洞穴岩石地带，留意比普通石虾更醒目的大型个体。 自然生成，找到后接近交战；进行腐化仪式时先保留活体。 硬质护甲、治疗和开阔场地。 它防御时耐心绕位，等冲击或重击后的空档。 普通形态可取得岩石护甲。 暗影仪式阶段先让友方织影者接近腐化。",
+      "title": "岩石大师"
+    },
+    {
+      "id": "boss/rocky_boss_shadow",
+      "jump": {
+        "id": "rocky_boss_shadow",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 暗影裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "腐化岩石大师 腐化岩石大师 rocky_boss_shadow   atrium_ritual_organ_rocky 枯萎钳爪 ",
+      "text": "洞穴岩石地带，先找到普通岩石大师。 开启钥石仪式，让友方织影者接近普通个体并完成腐化。 位面武器、护甲、光源与治疗。 小心重击和场地上的伤害区域，留出侧移空间。 枯萎钳爪是三种祭品之一。 保留一件，按地面圆圈放回远古大门。",
+      "title": "腐化岩石大师"
+    },
+    {
+      "id": "boss/shadow_knight",
+      "jump": {
+        "id": "shadow_knight",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 事件与狩猎",
+      "source": "journey/boss_guides.lua",
+      "terms": "暗影棋子 暗影棋子 shadow_knight   hammer   shadowheart 暗影中庭 ",
+      "text": "找到三种可活动的棋子雕像，或在一起摆好可敲碎的雕像。 新月夜依次敲开雕像，放出暗影骑士、主教和战车。要取得暗影中庭，计划一次挑战三个。 光源、护甲、治疗，提前把雕像放在空旷区域。 每倒下一枚，剩余棋子会强化；可先处理骑士和主教，再对付最后的棋子。 最终击败三阶棋子可获得暗影中庭、暗夜剑与暗影甲。 留一个暗影中庭，连同八块化石准备远古织影者。",
+      "title": "暗影棋子"
+    },
+    {
+      "id": "boss/shadowthrall_centipede_head",
+      "jump": {
+        "id": "shadowthrall_centipede_head",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 暗影裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "暗影蜈蚣 暗影蜈蚣 shadowthrall_centipede_head   ",
+      "text": "洞穴暗影裂隙开启后的地下危险区域。 裂隙活跃时，前往洞穴喷气孔地带的蜈蚣巢区。进入前确认路线，遇见后直接迎战，无需祭品。 头灯、位面武器、防具和治疗。 观察头部路线与身体遮挡，避免被尾段夹在地形之间。 可收集暗影裂隙材料。 补给后再挑战暗影仪式首领。",
+      "title": "暗影蜈蚣"
+    },
+    {
+      "id": "boss/shadowthrall_horns",
+      "jump": {
+        "id": "shadowthrall_horns",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 暗影裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "暗影裂隙三人组 暗影裂隙三人组 shadowthrall_horns   voidcloth   horrorfuel  ",
+      "text": "洞穴暗影裂隙活跃时，留意发生异变的裂缝。 当洞穴裂缝激活并引来暗影随从时，可遇到由手、角、翼组成的组合。没有固定消耗的召唤材料。 光源、位面护甲和治疗，先找可退的通道。 优先脱离包夹，躲开各个随从相互配合的攻击。 虚空布和纯粹恐惧等可用于暗影术基座相关装备。 继续寻找暗影裂隙后续精英，或准备钥石仪式。",
+      "title": "暗影裂隙三人组"
+    },
+    {
+      "id": "boss/shadowthrall_mouth",
+      "jump": {
+        "id": "shadowthrall_mouth",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 暗影裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "暗影巨口群 暗影巨口群 shadowthrall_mouth   voidcloth  ",
+      "text": "洞穴暗影裂隙活跃时的裂缝周围。 部分裂缝召来成群的巨口。遇到后先辨认生成位置和撤退通道。 光源、位面护甲、治疗，保留横向空间。 绕开连续冲击，避免同时处在多个巨口的路径上。 可收集虚空布等暗影装备材料。 返回工坊补给，再探索裂隙深处。",
+      "title": "暗影巨口群"
+    },
+    {
+      "id": "boss/shadowthrall_parasite",
+      "jump": {
+        "id": "shadowthrall_parasite",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 暗影裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "虚空面具 虚空面具 shadowthrall_parasite   ",
+      "text": "暗影裂隙相关的地表宿主袭击。 暗影裂隙开启后留意角色预警和被面具附身的宿主。波次中优先辨认宿主及逃窜的面具。 照明、位面装备、治疗，尽量远离基地关键建筑。 注意面具离开宿主后的动向，避免被新一轮附身围攻。 根据遭遇可收集宿主掉落与暗影材料。 补给后可继续探索洞穴暗影裂隙。",
+      "title": "虚空面具"
+    },
+    {
+      "id": "boss/sharkboi",
+      "jump": {
+        "id": "sharkboi",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 海洋与岛屿",
+      "source": "journey/boss_guides.lua",
+      "terms": "霜牙 霜牙 sharkboi   oceanfishingrod   oceanfish_medium_2_inv   bootleg  ",
+      "text": "外海水域，寻找特有的冰面与霜牙所在海区。 找到海上的冰钓洞，用海钓竿钓起三条鱼触发霜牙。世界生成和海洋首领设置会影响能否遇到。 船只、保暖、船补丁、恢复与战斗空间。 留意冰下冲撞与冰刺，别被封在没有可移动空间的位置。 击败后可与霜牙用海鱼换私酿酒。 想反复取得私酿酒，带额外海鱼再回访。",
+      "title": "霜牙"
+    },
+    {
+      "id": "boss/shrouden",
+      "jump": {
+        "id": "shrouden",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 暗影裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "暗影憎恶 暗影憎恶 shrouden 暗影憎恨 umbral abomination   dreadstone 绝望石  voidcloth   king_cane  ",
+      "text": "暗影女王战后的裂隙下方竞技场。 完成女王阶段后跟随裂隙或入口进入，使用同一套仪式推进，无独立材料消耗。 在进入前换上备用护甲、补血，带位面武器。 躲光束、地刺与墨影，持续在安全区移动；倒下后踩中央眼睛完成。 绝望石、纯粹恐惧、虚空布等；可回中庭取后续奖励。 取走场地奖品。需要复战时按暗影路线重置并再次准备仪式。",
+      "title": "暗影憎恶"
+    },
+    {
+      "id": "boss/spat",
+      "jump": {
+        "id": "spat",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 地表强敌",
+      "source": "journey/boss_guides.lua",
+      "terms": "钢羊 钢羊 spat   steelwool  ",
+      "text": "跟踪地表可疑土堆，少数狩猎以钢羊结束。 沿新鲜足迹搜至终点，出现后从空旷面接近。无需消耗召唤物。 护甲、治疗和控制距离的武器。 避开减速黏液，趁它重新拉开距离前靠近。 钢丝绒可做刷子等物品，另有浓鼻涕。 有刷子可进一步经营驯牛路线。",
+      "title": "钢羊"
+    },
+    {
+      "id": "boss/spiderqueen",
+      "jump": {
+        "id": "spiderqueen",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 地表强敌",
+      "source": "journey/boss_guides.lua",
+      "terms": "蜘蛛女王 蜘蛛女王 spiderqueen   spiderhat   spidereggsack  ",
+      "text": "蜘蛛群落，尤其是成熟的三级蜘蛛巢。 三级巢继续成长且满足附近活动条件时可能化为女王。先准备好，再靠近成熟巢观察；无材料召唤。 护甲、治疗，先清掉附近其他巢的蜘蛛。 女王持续产出蜘蛛，先拉开小蜘蛛，再争取攻击窗口。 蜘蛛帽和蜘蛛卵，可用于利用或重建蜘蛛群落。 留一处可控制的巢用于蛛丝补给。",
+      "title": "蜘蛛女王"
+    },
+    {
+      "id": "boss/stalker",
+      "jump": {
+        "id": "stalker",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 洞穴与遗迹",
+      "source": "journey/boss_guides.lua",
+      "terms": "遗迹潜伏者 遗迹潜伏者 stalker   fossil_piece 化石碎片  shadowheart 暗影中庭 ",
+      "text": "洞穴遗迹的非远古大门区域。 在暗影中庭之外的洞穴搭成正确奇异骨架，夜间插入普通暗影中庭，可遇到洞穴潜伏者。 准备照明、燃料、治疗和护甲。 躲开骨刺与近身攻击，避免把骨架放进狭窄通道。 可回收化石和暗影材料。 要推进暗影主线，改在启动的远古大门旁召唤。",
+      "title": "遗迹潜伏者"
+    },
+    {
+      "id": "boss/stalker_atrium",
+      "jump": {
+        "id": "stalker_atrium",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 洞穴与遗迹",
+      "source": "journey/boss_guides.lua",
+      "terms": "远古织影者 远古织影者 stalker_atrium  织影者 骨头 boss fuelweaver atrium_key 远古钥匙  fossil_piece 化石碎片  shadowheart 暗影中庭  thurible  ",
+      "text": "洞穴暗影中庭，远古大门附近。 将远古钥匙插入大门。带着暗影中庭在门前搭成奇异骨架，夜间放入暗影中庭召唤。暗影路线页列有三个前置分支。 头灯、护甲、治疗；准备对付心控与骨牢的机动工具。 优先消灭会替首领回血的爬行暗影，注意骨牢、护盾和强制理智状态。 暗影香炉、骨甲和骨头头盔；远古遗迹进入重置流程。 向召唤之手交绝望石，开启洞穴暗影裂隙。",
+      "title": "远古织影者"
+    },
+    {
+      "id": "boss/stalker_forest",
+      "jump": {
+        "id": "stalker_forest",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 洞穴与遗迹",
+      "source": "journey/boss_guides.lua",
+      "terms": "地表潜伏者 地表潜伏者 stalker_forest   fossil_piece 化石碎片  shadowheart 暗影中庭 ",
+      "text": "地表可放置奇异骨架的空地。 在地表拼好骨架，夜间插入普通暗影中庭。 携带光源、护甲和治疗，避开基地。 持续观察骨刺预警，别被逼出照明区。 可回收化石与暗影材料。 地表形态适合独立探索；远古大门旁才会触发主线形态。",
+      "title": "地表潜伏者"
+    },
+    {
+      "id": "boss/toadstool",
+      "jump": {
+        "id": "toadstool",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 洞穴与遗迹",
+      "source": "journey/boss_guides.lua",
+      "terms": "毒菌蟾蜍 毒菌蟾蜍 toadstool 毒菌蟾蜍王   axe   shroom_skin  ",
+      "text": "洞穴蘑菇林内，寻找长着巨大蘑菇的蟾蜍洞。 找到当前长有蘑菇的洞，带斧头砍蘑菇唤出。可先标记其他洞位。 多把斧头或砍伐工具，装备与不易受腐烂影响的补给。 尽快清除孢子帽阻止强化；带着孢子远离补给和队友。 蘑菇皮与蘑菇灯、蘑菇帽等相关蓝图。 想挑战变体，可先准备一只中毒金丝雀。",
+      "title": "毒菌蟾蜍"
+    },
+    {
+      "id": "boss/toadstool_dark",
+      "jump": {
+        "id": "toadstool_dark",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 洞穴与遗迹",
+      "source": "journey/boss_guides.lua",
+      "terms": "悲惨的毒菌蟾蜍 悲惨的毒菌蟾蜍 toadstool_dark   canary_poisoned   axe  ",
+      "text": "同一批洞穴蟾蜍洞，先找到有普通蘑菇的入口。 把中毒金丝雀带到普通召唤蘑菇旁放出，等鸟爆裂并使蘑菇变种，再用斧头砍击。 比普通战多备砍伐工具、耐久与治疗；准备足够的战斗时间。 孢子帽与区域压迫仍是关键，提前分配砍树和输出。 蘑菇皮与相关蓝图，可补足照明收藏。 和普通形态共用蟾蜍洞，选定形态后再触发。",
+      "title": "悲惨的毒菌蟾蜍"
+    },
+    {
+      "id": "boss/twinofterror1",
+      "jump": {
+        "id": "twinofterror1",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 事件与狩猎",
+      "source": "journey/boss_guides.lua",
+      "terms": "双子魔眼 双子魔眼 twinofterror1   terrarium   nightmarefuel   shieldofterror  ",
+      "text": "地表，使用同一个盒中泰拉。 先把一份噩梦燃料交给盒中泰拉，使它进入腐化状态，再激活并等夜间降临。 比单眼多备照明、护甲和治疗。 两只攻击方式不同，留意冲锋与远程弹；集中击破一只再应对另一只。 完成双子战可得恐怖盾牌、齿轮和宝石等。 盾牌可用于后续大型战斗。",
+      "title": "双子魔眼"
+    },
+    {
+      "id": "boss/vault_pillar_guard",
+      "jump": {
+        "id": "vault_pillar_guard",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 洞穴与遗迹",
+      "source": "journey/boss_guides.lua",
+      "terms": "远古守卫塔 远古守卫塔 vault_pillar_guard   vault_key 圣所钥石  vault_compass  ",
+      "text": "洞穴圣所的钥石房。 从远古档案馆进入圣所并抵达钥石房。给四个基座各送一个安全脉冲唤醒守卫；结束试炼后用拉杆取得四只发光象鼻虫，填满插槽取钥石。 光源、备用护甲与可持续治疗。先找到带脉冲的设备。 关注多塔夹击，留意旋转、重击与场内地形。 守卫塔部件可制作己方防御塔。钥石来自随后升起的圣物箱。 钥石留在洞穴，带去修复后的远古大门。",
+      "title": "远古守卫塔"
+    },
+    {
+      "id": "boss/wagboss_robot",
+      "jump": {
+        "id": "wagboss_robot",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 月亮裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "战争瓦器人 战争瓦器人 wagboss_robot 瓦器人 战争机器人 warbot w.a.r.b.o.t.   wagboss_robot_constructionsite_kit   wagboss_robot_creation_parts  ",
+      "text": "隐士岛瓦器人场地，珍珠搬离后的原址。 首次给瓦格斯塔夫已捕获的天体仇灵，操作旁边的选择器。天体后裔打完后，制作底座与部件重建机体，再重复捕获流程。 备用护甲、位面武器、治疗。 避开导弹落点和横扫光束，利用清晰的地面预警重新站位。 战后可回收机体相关材料，天体后裔从后续阶段现身。 继续击败天体后裔，完成首次海岛任务。",
+      "title": "战争瓦器人"
+    },
+    {
+      "id": "boss/walrus",
+      "jump": {
+        "id": "walrus",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 地表强敌",
+      "source": "journey/boss_guides.lua",
+      "terms": "海象父子 海象父子 walrus   walrus_tusk   walrushat  ",
+      "text": "冬季有圆形营地的地表海象巢。 冬季白天从营地出来狩猎，跟随营地周边足迹。开战前把护卫冰猎犬和海象拉开。 保暖、护甲和移动速度装备。 麦斯克牙会远程吹箭和后退，逼近后利用其回营路径。 海象牙可做步行手杖；海象帽提供保暖和理智恢复。 冬季可回访同一营地搜集探索装备。",
+      "title": "海象父子"
+    },
+    {
+      "id": "boss/warg",
+      "jump": {
+        "id": "warg",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 地表强敌",
+      "source": "journey/boss_guides.lua",
+      "terms": "座狼 座狼 warg 普通座狼 normal warg regular warg   houndstooth  ",
+      "text": "地表可疑土堆的动物足迹终点。 连续检查土堆跟踪猎物；终点随世界进度和概率可能出现座狼或钢羊。没有投料召唤。 先准备能挡猎犬围攻的地形、护甲和治疗。 座狼会召唤猎犬，拉开后优先削减群怪数量。 犬牙与怪物肉。犬牙可做犬牙陷阱。 月亮裂隙开启后留意座狼尸体的附身变种。",
+      "title": "座狼"
+    },
+    {
+      "id": "boss/warglet",
+      "jump": {
+        "id": "warglet",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 地表强敌",
+      "source": "journey/boss_guides.lua",
+      "terms": "小座狼 小座狼 warglet   ",
+      "text": "地表猎犬袭击，留意混在犬群中的小型座狼。 世界进度足够后，部分猎犬波次会把普通猎犬升级为小座狼。先听袭击预警，再引到空地。 照明、护甲，预先清理撤退路径。 先处理伴随猎犬，小座狼的吼叫仍可扩大交战规模。 猎犬牙等狩猎资源。 继续追踪可疑土堆寻找成年座狼。",
+      "title": "小座狼"
+    },
+    {
+      "id": "boss/worm_boss",
+      "jump": {
+        "id": "worm_boss",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 洞穴与遗迹",
+      "source": "journey/boss_guides.lua",
+      "terms": "巨大洞穴蠕虫 巨大洞穴蠕虫 worm_boss   wormlight  ",
+      "text": "洞穴蠕虫袭击波次；通常出现在玩家所在的洞穴区域。 世界进度足够后可能替代一次蠕虫袭击。开启暗影仪式且缺对应祭品时，可等后续符合条件的波次。 照明、治疗、护甲，避开设施密集处。 观察地面预警与头尾走向，别追进吞噬线路。 普通形态掉落发光浆果与怪物肉。 需要腐化内脏时，让友方织影者先靠近它。",
+      "title": "巨大洞穴蠕虫"
+    },
+    {
+      "id": "boss/worm_boss_shadow",
+      "jump": {
+        "id": "worm_boss_shadow",
+        "kind": "boss"
+      },
+      "path": "首领指南 / 暗影裂隙",
+      "source": "journey/boss_guides.lua",
+      "terms": "腐化巨大洞穴蠕虫 腐化巨大洞穴蠕虫 worm_boss_shadow   atrium_ritual_organ_worm 枯萎内脏 ",
+      "text": "洞穴蠕虫袭击波次，需等待巨大洞穴蠕虫。 开启钥石仪式后在洞穴等袭击。缺此祭品时，仪式会影响巨大蠕虫生成。让友方织影者先腐化活体。 准备位面武器、护甲、治疗及持续照明。 远离吞噬路径和爆炸区，观察头尾段的地面提示。 枯萎内脏是三种祭品之一。 集齐三件返回远古大门。",
+      "title": "腐化巨大洞穴蠕虫"
+    },
+    {
+      "id": "chapter/alterguardian_phase3",
+      "jump": {
+        "id": "alterguardian_phase3",
+        "kind": "chapter"
+      },
+      "path": "饥荒世界 / 首领与强敌",
+      "source": "journey/catalog.lua",
+      "terms": "天体英雄的最后一幕  ",
+      "text": "月岛的见闻通向一场分阶段的长战。 给每一阶段留出不同的恢复时机，别在开场就耗尽补给。战后的碎片本身带容器。交给派蒙前先取出其中的物品，空碎片仍会在记录结束后返还。",
+      "title": "天体英雄的最后一幕"
+    },
+    {
+      "id": "chapter/ancient_altar",
+      "jump": {
+        "id": "ancient_altar",
+        "kind": "chapter"
+      },
+      "path": "饥荒世界 / 奇遇与特殊机制",
+      "source": "journey/catalog.lua",
+      "terms": "遗迹里的远古祭坛  ",
+      "text": "铥矿的用途在祭坛前才渐渐清楚。 找到祭坛后，先确认可用的远古配方与携带材料。将探路与制作分开安排，能减少在遗迹里来回走动。继续深入前记住能回到洞口的路。",
+      "title": "遗迹里的远古祭坛"
+    },
+    {
+      "id": "chapter/bearger",
+      "jump": {
+        "id": "bearger",
+        "kind": "chapter"
+      },
+      "path": "饥荒世界 / 首领与强敌",
+      "source": "journey/catalog.lua",
+      "terms": "熊獾的秋日脚步  ",
+      "text": "秋日的觅食者经过，营地和树木都可能遭殃。 留意熊獾经过的地方，把存粮和战场分开。挑一处有撤退空间的场地再交手。参与击败后，用它的厚毛记录这次遭遇。",
+      "title": "熊獾的秋日脚步"
+    },
+    {
+      "id": "chapter/beequeen",
+      "jump": {
+        "id": "beequeen",
+        "kind": "chapter"
+      },
+      "path": "饥荒世界 / 首领与强敌",
+      "source": "journey/catalog.lua",
+      "terms": "蜂后的巢与蜂群  ",
+      "text": "蜂后带来的压力，往往来自一整群翅膀。 把蜂群的追逐与攻击蜂后的时机分开处理，给移动留空间。蜂王浆可作原版烹饪材料，提交后会返到派蒙背包，派蒙不会自动吃掉这件证物。",
+      "title": "蜂后的巢与蜂群"
+    },
+    {
+      "id": "chapter/cave",
+      "jump": {
+        "id": "cave",
+        "kind": "chapter"
+      },
+      "path": "饥荒世界 / 世界与地区",
+      "source": "journey/catalog.lua",
+      "terms": "地下世界的入口  ",
+      "text": "石洞下方，光源决定这趟旅行能走多远。 下洞前准备备用光源和返程补给。洞里的荧光果能给提灯添燃料，但采集时也要留出回到洞口的光照。若准备深入遗迹，先记住地形分岔。",
+      "title": "地下世界的入口"
+    },
+    {
+      "id": "chapter/crabking",
+      "jump": {
+        "id": "crabking",
+        "kind": "chapter"
+      },
+      "path": "饥荒世界 / 首领与强敌",
+      "source": "journey/catalog.lua",
+      "terms": "海上的帝王蟹  ",
+      "text": "在海上，脚下的船也是战场的一部分。 出发前检查修补材料，开战后同时留意站位与船体。雕像草图适合留作这趟海战的证物。若还要回访隐士，给返航留一套完整补给。",
+      "title": "海上的帝王蟹"
+    },
+    {
+      "id": "chapter/deerclops",
+      "jump": {
+        "id": "deerclops",
+        "kind": "chapter"
+      },
+      "path": "饥荒世界 / 首领与强敌",
+      "source": "journey/catalog.lua",
+      "terms": "雪夜里的巨鹿  ",
+      "text": "听到冬夜里的脚步声，先想好让它在哪儿停下。 把战斗引离脆弱的营地设施，给撤退和保暖留出空间。参与击败后可把眼球暂借派蒙，取回后再决定它的制作去向。",
+      "title": "雪夜里的巨鹿"
+    },
+    {
+      "id": "chapter/dragonfly",
+      "jump": {
+        "id": "dragonfly",
+        "kind": "chapter"
+      },
+      "path": "饥荒世界 / 首领与强敌",
+      "source": "journey/catalog.lua",
+      "terms": "岩浆边的龙蝇  ",
+      "text": "池边的岩浆幼虫会改变这场战斗的节奏。 认清岩浆池、撤退线路与适合补给的位置。分清幼虫骚扰和龙蝇的暴怒阶段，再安排灭火、降温和恢复。战后保留一枚鳞片用于记录。",
+      "title": "岩浆边的龙蝇"
+    },
+    {
+      "id": "chapter/hermitcrab",
+      "jump": {
+        "id": "hermitcrab",
+        "kind": "chapter"
+      },
+      "path": "饥荒世界 / 奇遇与特殊机制",
+      "source": "journey/catalog.lua",
+      "terms": "隐士的岛与回信  ",
+      "text": "一座海上的小屋，也能成为反复回访的地方。 第一次来岛上先找到寄居蟹隐士，再看看附近有哪些可以帮忙的事。把物资和返程留有余量，下次来就能继续照顾这段关系。找到隐士时，手册会记下这次见面。",
+      "title": "隐士的岛与回信"
+    },
+    {
+      "id": "chapter/klaus",
+      "jump": {
+        "id": "klaus",
+        "kind": "chapter"
+      },
+      "path": "饥荒世界 / 首领与强敌",
+      "source": "journey/catalog.lua",
+      "terms": "冬林里的克劳斯  ",
+      "text": "藏在冬林里的战利品袋，会把寻找物资变成一场首领战。 在战利品袋附近作战，要同时留意克劳斯和随行的鹿。带好保暖与恢复物品。手册的钥匙图用来辨认这场战斗，交付时请选择雕像草图。",
+      "title": "冬林里的克劳斯"
+    },
+    {
+      "id": "chapter/lumine_aranara",
+      "jump": {
+        "id": "lumine_aranara",
+        "kind": "chapter"
+      },
+      "path": "旅途伙伴 / 兰纳罗小屋",
+      "source": "journey/catalog.lua",
+      "terms": "森林中的小屋  ",
+      "text": "小屋暖起来时，附近农作物才有了帮手。 把可燃物放进三个燃料格。最多三只兰纳罗会照料小屋周边的作物。冬季和有危险时它们会躲回屋里。给小屋留一片连在一起的农地，收获时再亲自过来。",
+      "title": "森林中的小屋"
+    },
+    {
+      "id": "chapter/lumine_armor",
+      "jump": {
+        "id": "lumine_armor",
+        "kind": "chapter"
+      },
+      "path": "旅途珍藏 / 武器与护甲",
+      "source": "journey/catalog.lua",
+      "terms": "冒险者的护甲  ",
+      "text": "同一趟远征，头部与身体的防具各记各的。 穿上对应原版防具承受有效攻击，再用合成台记录使用经历。花冠和护衣分别重铸。先决定下一场战斗更需要哪件防具，再投入材料和元素力。",
+      "title": "冒险者的护甲"
+    },
+    {
+      "id": "chapter/lumine_elements",
+      "jump": {
+        "id": "lumine_elements",
+        "kind": "chapter"
+      },
+      "path": "莹的旅程 / 元素系统",
+      "source": "journey/catalog.lua",
+      "terms": "风、岩与雷的能力  ",
+      "text": "风帮你腾出空间，岩帮你守住位置，雷为武器附魔。 风行适合短距离移位，风涡剑可牵引小怪。岩元素用护盾和领域稳住站位。雷元素在交战时加快回能，开启附魔后才能释放雷霆唤星，让接下来的武器命中追加雷电球。",
+      "title": "风、岩与雷的能力"
+    },
+    {
+      "id": "chapter/lumine_energy",
+      "jump": {
+        "id": "lumine_energy",
+        "kind": "chapter"
+      },
+      "path": "莹的旅程 / 元素系统",
+      "source": "journey/catalog.lua",
+      "terms": "元素之力  ",
+      "text": "战斗里的微粒和晶球，都是下一次出手的余量。 莹的元素力上限为 100。平时自然恢复，飞行时暂停。攻击普通目标有机会产生微粒，攻击首领有机会产生晶球。靠近即可吸收，可把能量留给技能或风之翼。",
+      "title": "元素之力"
+    },
+    {
+      "id": "chapter/lumine_paimon",
+      "jump": {
+        "id": "lumine_paimon",
+        "kind": "chapter"
+      },
+      "path": "旅途伙伴 / 派蒙",
+      "source": "journey/catalog.lua",
+      "terms": "派蒙：最好的旅伴  ",
+      "text": "飞在身边的派蒙，替你留住值得写下来的东西。 派蒙有六格背包，也有自己的饱食度。亲历章节后，手持对应证物请她记录。完成后见闻会写入手册，证物放回背包。背包满时可先腾格子，再取回等待中的证物。",
+      "title": "派蒙：最好的旅伴"
+    },
+    {
+      "id": "chapter/lumine_relic",
+      "jump": {
+        "id": "lumine_relic",
+        "kind": "chapter"
+      },
+      "path": "旅途珍藏 / 圣遗物收藏",
+      "source": "journey/catalog.lua",
+      "terms": "圣遗物的秘密  ",
+      "text": "星辉圣匣收录的是三套遗珍与各自的专长。 装备圣匣参与战斗，可发现掉落的圣遗物。拿起圣遗物，右键随身圣匣即可收录。每个圣匣共享同一份收藏，套装属性和四件专长在装备圣匣时生效。",
+      "title": "圣遗物的秘密"
+    },
+    {
+      "id": "chapter/lumine_statue",
+      "jump": {
+        "id": "lumine_statue",
+        "kind": "chapter"
+      },
+      "path": "莹的旅程 / 元素系统",
+      "source": "journey/catalog.lua",
+      "terms": "七天神像  ",
+      "text": "提交对应的元素力与辅料，让无元素神像完成一次永久转化。 建造者可在神像面板选择转化方向。觉醒后按仍存在的不同元素计入个人收藏，每种增加 20 最大生命、10 最大理智和 10 最大饱食度。学习对应洞察后可与神像共鸣，也可回归无元素。",
+      "title": "七天神像"
+    },
+    {
+      "id": "chapter/lumine_sword",
+      "jump": {
+        "id": "lumine_sword",
+        "kind": "chapter"
+      },
+      "path": "旅途珍藏 / 武器与护甲",
+      "source": "journey/catalog.lua",
+      "terms": "旅途中的武器  ",
+      "text": "从无锋剑到风鹰剑，升级路线沿着原版武器向前走。 用相应阶段的原版武器打出有效攻击，再到合成台登记。登记后武器归还。带着上一阶剑、指定材料和元素力完成重铸，详细要求可在装备见闻查阅。",
+      "title": "旅途中的武器"
+    },
+    {
+      "id": "chapter/lumine_wing",
+      "jump": {
+        "id": "lumine_wing",
+        "kind": "chapter"
+      },
+      "path": "莹的旅程 / 探索能力",
+      "source": "journey/catalog.lua",
+      "terms": "风之翼与异世探索  ",
+      "text": "起飞前在地图上找好下一处落脚点。 风之翼展开和飞行都消耗元素力。风共鸣消耗较低，海面消耗更高。落地需要安全地面或船只。过水前先看对岸的位置，长途航行优先准备船。",
+      "title": "风之翼与异世探索"
+    },
+    {
+      "id": "chapter/lunar",
+      "jump": {
+        "id": "lunar",
+        "kind": "chapter"
+      },
+      "path": "饥荒世界 / 世界与地区",
+      "source": "journey/catalog.lua",
+      "terms": "月岛的另一种光  ",
+      "text": "熟悉的海水退开，岸上的月光连理智的规则也一起改变。 月岛用启蒙影响旅行者。先辨认岸线与可返航的船位，再往岛内找资源。亲自踏上月岛的岩地后，带一块月岩回来记录。",
+      "title": "月岛的另一种光"
+    },
+    {
+      "id": "chapter/minotaur",
+      "jump": {
+        "id": "minotaur",
+        "kind": "chapter"
+      },
+      "path": "饥荒世界 / 首领与强敌",
+      "source": "journey/catalog.lua",
+      "terms": "迷宫深处的守护者  ",
+      "text": "狭窄的走廊会让一次冲撞变得难以闪躲。 进入迷宫前备好照明，找出能侧移的位置，避免在死角接战。取得守护者角以后仍要穿过遗迹返程，把最后一份燃料留给回去的路。",
+      "title": "迷宫深处的守护者"
+    },
+    {
+      "id": "chapter/moose",
+      "jump": {
+        "id": "moose",
+        "kind": "chapter"
+      },
+      "path": "饥荒世界 / 首领与强敌",
+      "source": "journey/catalog.lua",
+      "terms": "春水边的麋鹿鹅  ",
+      "text": "春季的巢附近，一阵拍翅声就值得停下来观察。 接近巢区前带好防雨装备，观察成体与幼崽的活动。挑开阔地站稳，避免被巢边的混战堵住退路。羽毛是交给派蒙的证物。",
+      "title": "春水边的麋鹿鹅"
+    },
+    {
+      "id": "chapter/night",
+      "jump": {
+        "id": "night",
+        "kind": "chapter"
+      },
+      "path": "饥荒世界 / 世界与地区",
+      "source": "journey/catalog.lua",
+      "terms": "地表的第一夜  ",
+      "text": "日光退到树梢时，第一处营地才算选定。 黄昏前收集草和树枝做火把。若已选好营地，就提前备好木材。沿途找好撤回火边的路线，再决定夜里是否继续赶路。",
+      "title": "地表的第一夜"
+    },
+    {
+      "id": "chapter/pigking",
+      "jump": {
+        "id": "pigking",
+        "kind": "chapter"
+      },
+      "path": "饥荒世界 / 生物与生态",
+      "source": "journey/catalog.lua",
+      "terms": "猪村的邻居  ",
+      "text": "猪人沿着房屋活动，猪王把村落变成旅途中的交易点。 白天可观察猪人出门活动，夜里它们通常回家。满月靠近村落前先观察，猪人可能变成疯猪。找到猪王后，拿可交换的物品换金，交易线路比只记一个金块更值得画在地图上。",
+      "title": "猪村的邻居"
+    },
+    {
+      "id": "chapter/relic_warly",
+      "jump": {
+        "id": "relic_warly",
+        "kind": "chapter"
+      },
+      "path": "旅途珍藏 / 圣遗物收藏",
+      "source": "journey/catalog.lua",
+      "terms": "沃利·主厨的遗珍  ",
+      "text": "从香草花束到主厨高帽，每件都像一道菜的准备步骤。 适合把烹饪当作远行准备的旅行者。便携厨具和调味为同一顿饭提供不同选择，先想好队伍下一程需要什么。",
+      "title": "沃利·主厨的遗珍"
+    },
+    {
+      "id": "chapter/relic_wickerbottom",
+      "jump": {
+        "id": "relic_wickerbottom",
+        "kind": "chapter"
+      },
+      "path": "旅途珍藏 / 圣遗物收藏",
+      "source": "journey/catalog.lua",
+      "terms": "薇克巴顿·博闻的遗珍  ",
+      "text": "书页押花、墨羽笔和茶杯，像刚从书桌上收起来。 适合愿意准备书籍的旅行者。施放前先确认书籍用途、可用次数和读书代价，带哪一本出门由计划决定。",
+      "title": "薇克巴顿·博闻的遗珍"
+    },
+    {
+      "id": "chapter/relic_wilson",
+      "jump": {
+        "id": "relic_wilson",
+        "kind": "chapter"
+      },
+      "path": "旅途珍藏 / 圣遗物收藏",
+      "source": "journey/catalog.lua",
+      "terms": "威尔逊·科学家的遗珍  ",
+      "text": "试剂量杯和护目镜记录了威尔逊的实验习惯。 适合关心资源转换的旅行者。基础配方可把手头材料转成另一种物资，制作仍看科技与原版用料。",
+      "title": "威尔逊·科学家的遗珍"
+    },
+    {
+      "id": "chapter/sail",
+      "jump": {
+        "id": "sail",
+        "kind": "chapter"
+      },
+      "path": "饥荒世界 / 世界与地区",
+      "source": "journey/catalog.lua",
+      "terms": "从海岸扬帆  ",
+      "text": "海图第一段路，通常就在看得见陆地的地方。 先试船的转向和停靠，再驶离海岸。出远门时带修补材料、照明与食物。隐士小岛适合作为远航目标，海上首领则值得专门留出一艘准备充分的船。",
+      "title": "从海岸扬帆"
+    },
+    {
+      "id": "chapter/seasons",
+      "jump": {
+        "id": "seasons",
+        "kind": "chapter"
+      },
+      "path": "饥荒世界 / 生物与生态",
+      "source": "journey/catalog.lua",
+      "terms": "四季的行囊  ",
+      "text": "秋天预备下一季，剩下的三个季节轮流考验行囊。 秋季可备燃料、存粮与保暖衣物。冬季缩短离开热源的行程。春雨让湿度上升，防雨与干燥处更值钱。盛夏先解决降温和营地防火，再计划长距离外出。",
+      "title": "四季的行囊"
+    },
+    {
+      "id": "chapter/stalker_atrium",
+      "jump": {
+        "id": "stalker_atrium",
+        "kind": "chapter"
+      },
+      "path": "饥荒世界 / 首领与强敌",
+      "source": "journey/catalog.lua",
+      "terms": "远古织影者  ",
+      "text": "走过遗迹迷宫后，中庭还有一场关于暗影的长战。 把照明、战斗补给与返程路线都安排妥当，再在中庭迎战。参与击败远古织影者后，把对应雕像草图交给派蒙记录。",
+      "title": "远古织影者"
+    },
+    {
+      "id": "lunar/altar",
+      "jump": {
+        "id": "altar",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 三座祭坛",
+      "source": "journey/expedition_routes.lua",
+      "terms": "拼装天体祭坛  moon_altar_glass   moon_altar_seed   moon_altar_idol   lunar",
+      "text": "把三件重物运到同一裂隙，依次安装底座、宝球、神像。其余两处裂隙留给圣所和贡品。",
+      "title": "拼装天体祭坛"
+    },
+    {
+      "id": "lunar/base",
+      "jump": {
+        "id": "base",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 天体后裔之后的复战",
+      "source": "journey/expedition_routes.lua",
+      "terms": "制作底座与三个部件  wagboss_robot_constructionsite_kit   wagboss_robot_creation_parts   cutstone   boards   wagpunk_bits   lunar",
+      "text": "在原隐士岛标记处放置底座，用三份瓦器人部件完成建造。配方由天体后裔首杀后的工作站提供。",
+      "title": "制作底座与三个部件"
+    },
+    {
+      "id": "lunar/cages",
+      "jump": {
+        "id": "cages",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 瓦器人首次挑战",
+      "source": "journey/expedition_routes.lua",
+      "terms": "交付六个已装填的捕获器  gestalt_cage 幻灵捕获器  thulecitebugnet   wagpunk_bits   lunar",
+      "text": "用幻灵捕获器收纳普通幻灵、高阶幻灵或月亮食草兽。首次向瓦格斯塔夫交六只，地面与飞行类至少各一只。额外保留一个空捕获器。",
+      "title": "交付六个已装填的捕获器"
+    },
+    {
+      "id": "lunar/champion",
+      "jump": {
+        "id": "champion",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 月亮风暴与天体英雄",
+      "source": "journey/expedition_routes.lua",
+      "terms": "完成虹吸器，召唤天体英雄  moonstorm_static_item   moonglass_charged   moonrockseed   lunar",
+      "text": "提前穿好防具。放入受控静电、充能月亮碎片和天体宝球，虹吸器完成并触发三阶段首领。战后开采遗留物。",
+      "title": "完成虹吸器，召唤天体英雄"
+    },
+    {
+      "id": "lunar/detector",
+      "jump": {
+        "id": "detector",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 三座祭坛",
+      "source": "journey/expedition_routes.lua",
+      "terms": "星象探测仪  opalpreciousgem   moonrocknugget   thulecite   lunar",
+      "text": "下洞进入远古档案馆，以彩虹宝石启动档案馆能源，完成远古乐谱的知识谜题并解读对应知识，学会探测仪。",
+      "title": "星象探测仪"
+    },
+    {
+      "id": "lunar/find_island",
+      "jump": {
+        "id": "find_island",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 三座祭坛",
+      "source": "journey/expedition_routes.lua",
+      "terms": "找到月岛   lunar",
+      "text": "驾船寻找有月岩和天体裂隙的岛屿。记下三处能围成三角的裂隙，再挖开三座诱人的地形构造。",
+      "title": "找到月岛"
+    },
+    {
+      "id": "lunar/floor",
+      "jump": {
+        "id": "floor",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 瓦器人首次挑战",
+      "source": "journey/expedition_routes.lua",
+      "terms": "铺满基底扩展器  wagpunk_floor_kit 基底扩展器  cutstone   wagpunk_bits   lunar",
+      "text": "在工作站制作扩展器，每组产出四个。按隐士岛周围的海面标记铺满 76 格，使中央构造体出现并解锁捕获器。",
+      "title": "铺满基底扩展器"
+    },
+    {
+      "id": "lunar/map",
+      "jump": {
+        "id": "map",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 开启裂隙与海岛工程",
+      "source": "journey/expedition_routes.lua",
+      "terms": "绘制包含月亮码头的地图  featherpencil   papyrus   mapscroll   lunar",
+      "text": "探索月亮码头的猴岛中心区域。用制图桌、羽毛笔与莎草纸记录地图，保存一份实际覆盖猴岛的地图卷。",
+      "title": "绘制包含月亮码头的地图"
+    },
+    {
+      "id": "lunar/mutations",
+      "jump": {
+        "id": "mutations",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 开启裂隙与海岛工程",
+      "source": "journey/expedition_routes.lua",
+      "terms": "击败三种月亮变异首领  security_pulse_cage   lunar",
+      "text": "裂隙开启后，分别让月能附身普通巨鹿、熊獾和座狼的尸体，击败三种变异。完成后等瓦格斯塔夫交付安全脉冲容器，推进隐士岛任务。",
+      "title": "击败三种月亮变异首领"
+    },
+    {
+      "id": "lunar/overview",
+      "jump": {
+        "id": "overview",
+        "kind": "lunar"
+      },
+      "path": "探索路线",
+      "source": "journey/expedition_routes.lua",
+      "terms": "月亮路线   lunar",
+      "text": "从三座祭坛到隐士岛，跟随瓦格斯塔夫调查月亮裂隙。",
+      "title": "月亮路线"
+    },
+    {
+      "id": "lunar/pearl",
+      "jump": {
+        "id": "pearl",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 三座祭坛",
+      "source": "journey/expedition_routes.lua",
+      "terms": "取得珍珠之泪  hermit_pearl 珍珠之泪  messagebottleempty   lunar",
+      "text": "到隐士岛帮珍珠修屋、照料花与蜂箱或完成赠礼等不同任务。累计十项好感任务后领取珍珠之泪；用空瓶在商店换打捞等航海蓝图。",
+      "title": "取得珍珠之泪"
+    },
+    {
+      "id": "lunar/relocate",
+      "jump": {
+        "id": "relocate",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 瓦器人首次挑战",
+      "source": "journey/expedition_routes.lua",
+      "terms": "帮助珍珠搬迁  mapscroll   lunar",
+      "text": "用岛上的工作站见瓦格斯塔夫，交给他覆盖猴岛的地图，再把他给的地图交给珍珠。等她完成搬迁，回到原隐士岛找工作站。",
+      "title": "帮助珍珠搬迁"
+    },
+    {
+      "id": "lunar/replay",
+      "jump": {
+        "id": "replay",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 天体后裔之后的复战",
+      "source": "journey/expedition_routes.lua",
+      "terms": "重新捕获并启动  gestalt_cage 幻灵捕获器  lunar",
+      "text": "把六只已捕获幻灵放到机体周围标记处，复战可全用同类。再战天体仇灵，用空捕获器收纳并装进机体，拉选择器开战，随后应对天体后裔。",
+      "title": "重新捕获并启动"
+    },
+    {
+      "id": "lunar/revenant",
+      "jump": {
+        "id": "revenant",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 瓦器人首次挑战",
+      "source": "journey/expedition_routes.lua",
+      "terms": "击败并收纳天体仇灵  gestalt_cage 幻灵捕获器  lunar",
+      "text": "交第六只后准备接战。击败天体仇灵，用空捕获器收取留下的幻灵，然后交给岛上的瓦格斯塔夫。",
+      "title": "击败并收纳天体仇灵"
+    },
+    {
+      "id": "lunar/rift",
+      "jump": {
+        "id": "rift",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 开启裂隙与海岛工程",
+      "source": "journey/expedition_routes.lua",
+      "terms": "用启迪碎片开启月亮裂隙  alterguardianhatshard 启迪碎片  lunar",
+      "text": "击败天体英雄后，瓦格斯塔夫会在遗留物旁做实验。带一枚启迪碎片靠近，按提示打开建造栏投入。若他已离开，就在地表找移走的实验。",
+      "title": "用启迪碎片开启月亮裂隙"
+    },
+    {
+      "id": "lunar/robot",
+      "jump": {
+        "id": "robot",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 瓦器人首次挑战",
+      "source": "journey/expedition_routes.lua",
+      "terms": "拉选择器挑战瓦器人   lunar",
+      "text": "交付仇灵后，操作机体旁的选择器。进入场地应对瓦器人的导弹、冲击与光束，留一套防具给下一场。",
+      "title": "拉选择器挑战瓦器人"
+    },
+    {
+      "id": "lunar/sanctum",
+      "jump": {
+        "id": "sanctum",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 三座祭坛",
+      "source": "journey/expedition_routes.lua",
+      "terms": "天体圣所碎片  archive_resonator_item 星象探测仪  moon_altar_icon   moon_altar_ward   lunar",
+      "text": "在大陆反复放置探测仪并顺指向移动。靠近埋藏点时可掘出重物。把圣所图标和守卫运到月岛第二处裂隙，先放图标，再装守卫。",
+      "title": "天体圣所碎片"
+    },
+    {
+      "id": "lunar/scion",
+      "jump": {
+        "id": "scion",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 瓦器人首次挑战",
+      "source": "journey/expedition_routes.lua",
+      "terms": "迎战天体后裔   lunar",
+      "text": "瓦器人之后继续在岛上作战。击败从机体剧情中登场的天体后裔，领取材料并解锁瓦器人复战配方。",
+      "title": "迎战天体后裔"
+    },
+    {
+      "id": "lunar/siphon",
+      "jump": {
+        "id": "siphon",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 月亮风暴与天体英雄",
+      "source": "journey/expedition_routes.lua",
+      "terms": "建立未完成实验  wagpunk_bits   moonstorm_spark   transistor   lunar",
+      "text": "读蓝图，在三祭坛中央的神秘能量处建造实验。废料可从拾荒设施及相关战斗获得，月熠来自风暴。",
+      "title": "建立未完成实验"
+    },
+    {
+      "id": "lunar/triangle",
+      "jump": {
+        "id": "triangle",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 月亮风暴与天体英雄",
+      "source": "journey/expedition_routes.lua",
+      "terms": "让三座祭坛共鸣  moonrockseed   lunar",
+      "text": "在同一组邻近且能围成三角的裂隙完成三座祭坛。看到中央神秘能量，等大陆出现月亮风暴。大陆的可疑月岩可挖出天体宝球，留到最后安装。",
+      "title": "让三座祭坛共鸣"
+    },
+    {
+      "id": "lunar/tribute",
+      "jump": {
+        "id": "tribute",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 三座祭坛",
+      "source": "journey/expedition_routes.lua",
+      "terms": "打捞天体贡品  hermit_pearl 珍珠之泪  purplegem  其余八槽可混搭宝石 winch   moon_altar_crown   lunar",
+      "text": "备夹夹绞盘与船补丁。给帝王蟹嵌珍珠之泪和八枚宝石，击败后打捞沉底的天体贡品，运到第三处裂隙。",
+      "title": "打捞天体贡品"
+    },
+    {
+      "id": "lunar/upgrade",
+      "jump": {
+        "id": "upgrade",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 月亮风暴与天体英雄",
+      "source": "journey/expedition_routes.lua",
+      "terms": "升级实验  wagpunk_bits   moonstorm_spark   moonglass_charged   lunar",
+      "text": "在实验的建造栏放入废料、月熠和充能月亮碎片，把设备推进到接近完成。",
+      "title": "升级实验"
+    },
+    {
+      "id": "lunar/wagstaff",
+      "jump": {
+        "id": "wagstaff",
+        "kind": "lunar"
+      },
+      "path": "月亮路线 / 月亮风暴与天体英雄",
+      "source": "journey/expedition_routes.lua",
+      "terms": "保护风暴中的实验  moonstorm_goggleshat   moonstorm_static_item   blueprint  未完成实验蓝图 lunar",
+      "text": "进入地图标出的风暴，跟随瓦格斯塔夫。留意他要的实验工具，在附近寻找并递给他，同时保护实验设备。完成可取蓝图和收集受控静电。",
+      "title": "保护风暴中的实验"
+    },
+    {
+      "id": "shadow/abomination",
+      "jump": {
+        "id": "abomination",
+        "kind": "shadow"
+      },
+      "path": "暗影路线 / 暗影女王与暗影憎恶",
+      "source": "journey/expedition_routes.lua",
+      "terms": "进入暗影憎恶场地  king_cane   queen_torch   mask_charlie_bosshat   shadow",
+      "text": "女王阶段结束后，经裂隙入口追击暗影憎恶。击败后踩下残留眼睛结束战斗，从场中央返回中庭领取奖励。",
+      "title": "进入暗影憎恶场地"
+    },
+    {
+      "id": "shadow/atrium",
+      "jump": {
+        "id": "atrium",
+        "kind": "shadow"
+      },
+      "path": "暗影路线 / 织影者的三个前置",
+      "source": "journey/expedition_routes.lua",
+      "terms": "取得暗影中庭  shadowheart 暗影中庭  shadow",
+      "text": "准备骑士、主教与战车三座可敲碎的雕像，新月夜敲开并应战。最后的三阶棋子掉落暗影中庭。",
+      "title": "取得暗影中庭"
+    },
+    {
+      "id": "shadow/claw",
+      "jump": {
+        "id": "claw",
+        "kind": "shadow"
+      },
+      "path": "暗影路线 / 三种祭品，可任选先后",
+      "source": "journey/expedition_routes.lua",
+      "terms": "枯萎钳爪  atrium_ritual_organ_rocky 枯萎钳爪  shadow",
+      "text": "在洞穴岩石地带找岩石大师。让友方织影者腐化后击败，拾取一件钳爪。",
+      "title": "枯萎钳爪"
+    },
+    {
+      "id": "shadow/fossils",
+      "jump": {
+        "id": "fossils",
+        "kind": "shadow"
+      },
+      "path": "暗影路线 / 织影者的三个前置",
+      "source": "journey/expedition_routes.lua",
+      "terms": "收集化石碎片  fossil_piece 化石碎片  shadow",
+      "text": "在洞穴采掘含化石的石笋等来源，集齐八块。一块用于放骨架底部，其余七块用于拼接。",
+      "title": "收集化石碎片"
+    },
+    {
+      "id": "shadow/friend",
+      "jump": {
+        "id": "friend",
+        "kind": "shadow"
+      },
+      "path": "暗影路线 / 启动大门仪式",
+      "source": "journey/expedition_routes.lua",
+      "terms": "召唤友方织影者  fossil_piece 化石碎片  shadowheart_infused   thurible   nightmarefuel   shadow",
+      "text": "到中庭外的洞穴用八块化石搭骨架，夜间插入被附身的暗影中庭。手持加过噩梦燃料的暗影香炉引它接近活目标。丢失中庭可让遗迹暴躁箱吞下普通中庭后击败它。",
+      "title": "召唤友方织影者"
+    },
+    {
+      "id": "shadow/gate",
+      "jump": {
+        "id": "gate",
+        "kind": "shadow"
+      },
+      "path": "暗影路线 / 织影者的三个前置",
+      "source": "journey/expedition_routes.lua",
+      "terms": "定位暗影中庭   shadow",
+      "text": "寻找连接暗影中庭的大触手，击倒触手后钻入其洞口。确认出口、远古大门和周围可用的战场。",
+      "title": "定位暗影中庭"
+    },
+    {
+      "id": "shadow/guts",
+      "jump": {
+        "id": "guts",
+        "kind": "shadow"
+      },
+      "path": "暗影路线 / 三种祭品，可任选先后",
+      "source": "journey/expedition_routes.lua",
+      "terms": "枯萎内脏  atrium_ritual_organ_worm 枯萎内脏  shadow",
+      "text": "在洞穴等待巨大洞穴蠕虫来袭。让友方织影者腐化活体再迎战，拾取一件内脏。",
+      "title": "枯萎内脏"
+    },
+    {
+      "id": "shadow/key",
+      "jump": {
+        "id": "key",
+        "kind": "shadow"
+      },
+      "path": "暗影路线 / 织影者的三个前置",
+      "source": "journey/expedition_routes.lua",
+      "terms": "取得远古钥匙  atrium_key 远古钥匙  shadow",
+      "text": "进洞后沿苔藓地带进入遗迹，再穿过迷宫。击败远古守护者，拾取远古钥匙。",
+      "title": "取得远古钥匙"
+    },
+    {
+      "id": "shadow/larynx",
+      "jump": {
+        "id": "larynx",
+        "kind": "shadow"
+      },
+      "path": "暗影路线 / 三种祭品，可任选先后",
+      "source": "journey/expedition_routes.lua",
+      "terms": "枯萎喉头  atrium_ritual_organ_bat 枯萎喉头  shadow",
+      "text": "去洞穴的蝠鲼洞找猎犬蝠鲼。引友方织影者靠近并腐化活体，击败变种，拾取一件喉头。",
+      "title": "枯萎喉头"
+    },
+    {
+      "id": "shadow/overview",
+      "jump": {
+        "id": "overview",
+        "kind": "shadow"
+      },
+      "path": "探索路线",
+      "source": "journey/expedition_routes.lua",
+      "terms": "暗影路线   shadow",
+      "text": "穿过遗迹与圣所，完成中庭的暗影仪式。",
+      "title": "暗影路线"
+    },
+    {
+      "id": "shadow/queen",
+      "jump": {
+        "id": "queen",
+        "kind": "shadow"
+      },
+      "path": "暗影路线 / 暗影女王与暗影憎恶",
+      "source": "journey/expedition_routes.lua",
+      "terms": "摆放三祭品，挑战暗影女王  atrium_ritual_organ_bat 枯萎喉头  atrium_ritual_organ_rocky 枯萎钳爪  atrium_ritual_organ_worm 枯萎内脏  shadow",
+      "text": "在大门边三个圆圈分别丢下一件不同器官。确认祭品悬浮、仪式推进，准备打女王。留好下一场的护甲与治疗。",
+      "title": "摆放三祭品，挑战暗影女王"
+    },
+    {
+      "id": "shadow/repair",
+      "jump": {
+        "id": "repair",
+        "kind": "shadow"
+      },
+      "path": "暗影路线 / 织影者与裂隙",
+      "source": "journey/expedition_routes.lua",
+      "terms": "召唤之手与暗影裂隙  dreadstone 绝望石  shadow",
+      "text": "击败织影者后回到远古大门附近，向第一只召唤之手交五块绝望石。查理修复大门并开启洞穴暗影裂隙。绝望石可先从梦魇疯猪处准备。",
+      "title": "召唤之手与暗影裂隙"
+    },
+    {
+      "id": "shadow/ritual",
+      "jump": {
+        "id": "ritual",
+        "kind": "shadow"
+      },
+      "path": "暗影路线 / 启动大门仪式",
+      "source": "journey/expedition_routes.lua",
+      "terms": "向第二只召唤之手交钥石  vault_key 圣所钥石  atrium_key 远古钥匙 大门尚未插钥匙时 shadowheart_infused  仪式获得 shadow",
+      "text": "把钥石带到修复后的大门。如果门上没有远古钥匙，还要交一把远古钥匙。查理开启三处祭品圆圈，并提供被附身的暗影中庭。",
+      "title": "向第二只召唤之手交钥石"
+    },
+    {
+      "id": "shadow/sanctum_key",
+      "jump": {
+        "id": "sanctum_key",
+        "kind": "shadow"
+      },
+      "path": "暗影路线 / 织影者与裂隙",
+      "source": "journey/expedition_routes.lua",
+      "terms": "圣所试炼与钥石  vault_key 圣所钥石  vault_compass   shadow",
+      "text": "开启档案馆开关，从圣所前厅走路标，借路标罗盘找钥石房。给四个基座各送一个安全脉冲，击败守卫塔。拉杆取四只发光象鼻虫填槽，再从圣物箱取钥石。",
+      "title": "圣所试炼与钥石"
+    },
+    {
+      "id": "shadow/shadow_replay",
+      "jump": {
+        "id": "shadow_replay",
+        "kind": "shadow"
+      },
+      "path": "暗影路线 / 暗影女王与暗影憎恶",
+      "source": "journey/expedition_routes.lua",
+      "terms": "复战与重置  vault_key 圣所钥石  king_cane   shadow",
+      "text": "通关后再次击败织影者，可随遗迹重置重开圣所钥石路线。等大门冷却，再准备三种器官。也可用完全腐化的国王权杖腐化目标。",
+      "title": "复战与重置"
+    },
+    {
+      "id": "shadow/weaver",
+      "jump": {
+        "id": "weaver",
+        "kind": "shadow"
+      },
+      "path": "暗影路线 / 织影者与裂隙",
+      "source": "journey/expedition_routes.lua",
+      "terms": "召唤远古织影者  atrium_key 远古钥匙  fossil_piece 化石碎片  shadowheart 暗影中庭  thurible  击败后拾取 shadow",
+      "text": "在洞穴的暗影中庭，将远古钥匙插入大门，确认大门处于等待织影者的状态。在门旁用八块化石碎片拼成正确形态的骨架。等原版世界判定入夜，且没有其他织影者存在时，向骨架交普通暗影中庭。击败后带走暗影香炉。",
+      "title": "召唤远古织影者"
+    }
+  ],
+  "dst_build": "26797476",
+  "goal_aliases": {
+    "journey_lunar": [
+      "月亮主线",
+      "月亮线",
+      "月亮路线",
+      "战争瓦器人",
+      "战争瓦气人",
+      "瓦器人",
+      "天体后裔",
+      "warbot"
+    ],
+    "journey_shadow": [
+      "暗影主线",
+      "暗影线",
+      "暗影路线",
+      "暗影女王",
+      "暗影憎恶",
+      "暗影憎恨",
+      "shrouden"
+    ]
+  },
+  "goals": [
+    "caves",
+    "deerclops_record",
+    "dragonfly_record",
+    "first_night",
+    "journey_lunar",
+    "journey_shadow",
+    "ruins",
+    "upgrade"
+  ],
+  "mod_version": "0.48.0",
+  "protocol": 2,
+  "query_targets": {
+    "boss_alterguardian_phase1_lunarrift": {
+      "aliases": [
+        "天体仇灵",
+        "alterguardian_phase1_lunarrift",
+        "celestial revenant"
+      ],
+      "journey_route": "lunar",
+      "kind": "guide",
+      "source": "boss/alterguardian_phase1_lunarrift",
+      "text": "布置六只捕获的小型幻灵后出现。首次保证至少一只地面类和一只飞行类。击败后立即用空幻灵捕获器收纳。",
+      "where": "珍珠原先居住的隐士岛，完成瓦器人场地的六个捕获器位置。"
+    },
+    "boss_alterguardian_phase3": {
+      "aliases": [
+        "天体英雄",
+        "alterguardian_phase3",
+        "天体冠军",
+        "celestial champion"
+      ],
+      "journey_route": "lunar",
+      "kind": "guide",
+      "source": "boss/alterguardian_phase3",
+      "text": "完成三祭坛、月亮风暴和虹吸器三阶段工程。最后安装静电、充能月亮碎片与天体宝球，召出三阶段天体英雄。",
+      "where": "月岛三座祭坛围成的月能虹吸器区域。"
+    },
+    "boss_alterguardian_phase4_lunarrift": {
+      "aliases": [
+        "天体后裔",
+        "alterguardian_phase4_lunarrift",
+        "celestial scion"
+      ],
+      "journey_route": "lunar",
+      "kind": "guide",
+      "source": "boss/alterguardian_phase4_lunarrift",
+      "text": "打完瓦器人后在岛上继续应战。作为独立战斗阶段从瓦器人残体的剧情中登场。",
+      "where": "瓦器人战后的同一座隐士岛。"
+    },
+    "boss_antlion": {
+      "aliases": [
+        "蚁狮",
+        "antlion"
+      ],
+      "kind": "guide",
+      "source": "boss/antlion",
+      "text": "夏季自然出现。先在绿洲钓鱼寻找防沙装备蓝图，用防沙护目镜穿过风沙。普通贡品可延后灾害，交给它极热或极冷的暖石会开战。",
+      "where": "夏季绿洲沙漠，沙尘暴里寻找蚁狮。"
+    },
+    "boss_bat_boss": {
+      "aliases": [
+        "猎犬蝠鲼",
+        "bat_boss"
+      ],
+      "kind": "guide",
+      "source": "boss/bat_boss",
+      "text": "发现有反应的洞后调查并留在附近，等成体出洞。要走暗影线就先带可腐化的友方织影者来。",
+      "where": "洞穴墙壁上的蝠鲼洞，留意洞口的呼声。"
+    },
+    "boss_bat_boss_shadow": {
+      "aliases": [
+        "腐化猎犬蝠鲼",
+        "bat_boss_shadow"
+      ],
+      "journey_route": "shadow",
+      "kind": "guide",
+      "source": "boss/bat_boss_shadow",
+      "text": "开启钥石仪式。持有燃料的暗影香炉，领友方织影者接近活体，等腐化结束再开战。",
+      "where": "洞穴蝠鲼洞，先找到活着的猎犬蝠鲼。"
+    },
+    "boss_bearger": {
+      "aliases": [
+        "熊獾",
+        "bearger",
+        "普通熊獾",
+        "normal bearger",
+        "regular bearger"
+      ],
+      "kind": "guide",
+      "source": "boss/bearger",
+      "text": "自然袭击受世界设置和季节计时影响。先转移地上的食物，再把熊獾引到营地外。无召唤材料。",
+      "where": "秋季地表，听到咆哮后在玩家活动区域附近出现。"
+    },
+    "boss_beequeen": {
+      "aliases": [
+        "蜂后",
+        "beequeen",
+        "bee queen"
+      ],
+      "kind": "guide",
+      "source": "boss/beequeen",
+      "text": "带锤子砸击巨大蜂巢，直到蜂后出来。通常不需要额外贡品，先清理场地再继续敲。",
+      "where": "地表草原的巨大蜂巢，可从地形或地图标记辨认。"
+    },
+    "boss_charlie_boss": {
+      "aliases": [
+        "暗影女王",
+        "charlie_boss",
+        "查理",
+        "shrouded queen"
+      ],
+      "journey_route": "shadow",
+      "kind": "guide",
+      "source": "boss/charlie_boss",
+      "text": "交钥石开启仪式，收集三种不同腐化器官，在大门周围三个圆圈各放一件。仪式完成后进入战斗。",
+      "where": "洞穴远古大门的仪式场。"
+    },
+    "boss_crabking": {
+      "aliases": [
+        "帝王蟹",
+        "crabking"
+      ],
+      "journey_route": "lunar",
+      "kind": "guide",
+      "source": "boss/crabking",
+      "text": "凑满 9 个宝石槽触发。推进月亮线时，把珍珠之泪算进 9 槽之一，其余 8 槽用宝石；先放珍珠再补齐。",
+      "where": "深海航行寻找海上的帝王蟹雕像，可用探测仪辅助定位。"
+    },
+    "boss_daywalker": {
+      "aliases": [
+        "梦魇疯猪",
+        "daywalker"
+      ],
+      "kind": "guide",
+      "source": "boss/daywalker",
+      "text": "先用镐敲掉三根裂柱的大理石外壳，再用能进行强力作业的镐具快速敲三根，使它们同时振动，疯猪才会挣脱。",
+      "where": "洞穴深处寻找被绝望石柱束缚的疯猪。"
+    },
+    "boss_daywalker2": {
+      "aliases": [
+        "拾荒疯猪",
+        "daywalker2"
+      ],
+      "journey_route": "lunar",
+      "kind": "guide",
+      "source": "boss/daywalker2",
+      "text": "击败梦魇疯猪约十天后，到地表垃圾场反复翻找摇摇欲坠的垃圾堆，把它引出来。",
+      "where": "地表垃圾场布景，寻找埋在废料堆里的疯猪。"
+    },
+    "boss_deerclops": {
+      "aliases": [
+        "独眼巨鹿",
+        "deerclops",
+        "巨鹿",
+        "普通巨鹿",
+        "普通独眼巨鹿",
+        "regular deerclops",
+        "normal deerclops"
+      ],
+      "kind": "guide",
+      "source": "boss/deerclops",
+      "text": "启用巨鹿的默认世界会在冬季安排袭击。听到连续吼声，带光源与热源离开基地，等它在空旷处现身。自然出现，无召唤材料。",
+      "where": "冬季地表，留意玩家附近的吼声与角色预警。"
+    },
+    "boss_dragonfly": {
+      "aliases": [
+        "龙蝇",
+        "dragonfly"
+      ],
+      "kind": "guide",
+      "source": "boss/dragonfly",
+      "text": "岩浆池群的常驻首领。到达后直接交战，无召唤材料。默认被击败约 20 天后由当地生成器刷新。",
+      "where": "龙蝇沙漠的岩浆池群，区别于有绿洲的沙漠。"
+    },
+    "boss_eyeofterror": {
+      "aliases": [
+        "恐怖之眼",
+        "eyeofterror"
+      ],
+      "kind": "guide",
+      "source": "boss/eyeofterror",
+      "text": "带出盒中泰拉，放在地面激活，等夜间召唤。日出尚未击败可在后续夜间继续。",
+      "where": "地表泰拉瑞亚联动布景中的宝箱。"
+    },
+    "boss_gestalt_guard_evolved": {
+      "aliases": [
+        "敌意虚影",
+        "gestalt_guard_evolved"
+      ],
+      "journey_route": "lunar",
+      "kind": "guide",
+      "source": "boss/gestalt_guard_evolved",
+      "text": "给启迪之冠装满五颗天体宝石并戴上，在地上放三枚充能月亮碎片，等待它们转化成敌意虚影。",
+      "where": "天体后裔之后的地表月亮裂隙活动区。"
+    },
+    "boss_klaus": {
+      "aliases": [
+        "克劳斯",
+        "klaus"
+      ],
+      "kind": "guide",
+      "source": "boss/klaus",
+      "text": "让已长角的普通无眼鹿撞树取得鹿角，用鹿角开赃物袋召唤。击败克劳斯后再用真正掉落的钥匙开袋。",
+      "where": "冬季地表森林或落叶林，寻找赃物袋与无眼鹿。"
+    },
+    "boss_leif": {
+      "aliases": [
+        "树精守卫",
+        "leif"
+      ],
+      "kind": "guide",
+      "source": "boss/leif",
+      "text": "持续砍伐常青树触发概率判定，也可能在其他生物破坏林木后出现。无固定召唤物。",
+      "where": "砍伐常青树的区域，附近树木可能活化。"
+    },
+    "boss_lordfruitfly": {
+      "aliases": [
+        "果蝇王",
+        "lordfruitfly"
+      ],
+      "kind": "guide",
+      "source": "boss/lordfruitfly",
+      "text": "种出一片成熟作物，等待世界的果蝇王生成计时达到条件。作物腐烂会推进到访，成熟作物不足时继续扩种。",
+      "where": "有成熟作物的农田。"
+    },
+    "boss_lunar_grazer": {
+      "aliases": [
+        "月亮食草兽",
+        "lunar_grazer"
+      ],
+      "journey_route": "lunar",
+      "kind": "guide",
+      "source": "boss/lunar_grazer",
+      "text": "开启月亮裂隙后观察裂隙活动。用于瓦器人任务时，带空捕获器并按目标状态捕捉。",
+      "where": "地表月亮裂隙周围。"
+    },
+    "boss_lunarthrall_plant": {
+      "aliases": [
+        "亮茄",
+        "lunarthrall_plant"
+      ],
+      "kind": "guide",
+      "source": "boss/lunarthrall_plant",
+      "text": "观察裂隙释放的幻灵及被侵染的植物；找到成形的亮茄后可迎战，无须召唤贡品。",
+      "where": "地表月亮裂隙开启后被附身的植物。"
+    },
+    "boss_malbatross": {
+      "aliases": [
+        "邪天翁",
+        "malbatross"
+      ],
+      "kind": "guide",
+      "source": "boss/malbatross",
+      "text": "到符合条件的鱼群附近航行或钓鱼，鱼群交互可触发生成判定。离开或击败后受世界的生成计时控制。",
+      "where": "深海鱼群附近，观察波纹和大型海鸟活动。"
+    },
+    "boss_minotaur": {
+      "aliases": [
+        "远古守护者",
+        "minotaur",
+        "犀牛",
+        "远古犀牛"
+      ],
+      "kind": "guide",
+      "source": "boss/minotaur",
+      "text": "首次进入迷宫深处会找到常驻守护者。无需召唤材料；击败后可检查宝箱并拾取远古钥匙。",
+      "where": "沿洞穴的苔藓区域进入遗迹，寻找迷宫尽头。"
+    },
+    "boss_moose": {
+      "aliases": [
+        "麋鹿鹅",
+        "moose",
+        "鹿鹅",
+        "鹅鹿"
+      ],
+      "kind": "guide",
+      "source": "boss/moose",
+      "text": "入春检查预先生成的巢位。巢附近可自然出现成体与蛋，无需投放材料。靠近或攻击会引发交战。",
+      "where": "春天，常见于池塘附近有巢迹的位置。"
+    },
+    "boss_mutatedbearger": {
+      "aliases": [
+        "装甲熊獾",
+        "mutatedbearger",
+        "附身熊獾",
+        "变异熊獾",
+        "armored bearger",
+        "possessed bearger",
+        "mutated bearger"
+      ],
+      "base_target": "boss_bearger",
+      "kind": "guide",
+      "mutation_tuning": "SPAWN_MUTATED_BEARGER",
+      "source": "boss/mutatedbearger",
+      "text": "在地表有活跃月亮裂隙时，在陆地击败普通熊獾并避免点燃尸体。月能幻灵有机会附身，把它变成装甲熊獾。",
+      "where": "地表普通熊獾死亡的位置。"
+    },
+    "boss_mutateddeerclops": {
+      "aliases": [
+        "晶体独眼巨鹿",
+        "mutateddeerclops",
+        "附身巨鹿",
+        "附身独眼巨鹿",
+        "被附身的巨鹿",
+        "晶体巨鹿",
+        "水晶巨鹿",
+        "变异巨鹿",
+        "变异独眼巨鹿",
+        "变异的独眼巨鹿",
+        "possessed deerclops",
+        "crystal deerclops",
+        "mutated deerclops",
+        "crystal-eyed deerclops"
+      ],
+      "base_target": "boss_deerclops",
+      "kind": "guide",
+      "mutation_tuning": "SPAWN_MUTATED_DEERCLOPS",
+      "source": "boss/mutateddeerclops",
+      "text": "在地表有活跃月亮裂隙时，在陆地击败普通巨鹿并避免点燃尸体。月能幻灵有机会附身，把它变成晶体独眼巨鹿。",
+      "where": "地表普通巨鹿死亡的位置。"
+    },
+    "boss_mutatedwarg": {
+      "aliases": [
+        "附身座狼",
+        "mutatedwarg",
+        "变异座狼",
+        "possessed varg",
+        "possessed warg",
+        "mutated warg"
+      ],
+      "base_target": "boss_warg",
+      "kind": "guide",
+      "mutation_tuning": "SPAWN_MUTATED_WARG",
+      "source": "boss/mutatedwarg",
+      "text": "在地表有活跃月亮裂隙时，沿足迹找到普通座狼，在陆地击败它并避免点燃尸体。月能幻灵有机会附身。",
+      "where": "地表普通座狼死亡的位置。"
+    },
+    "boss_rocky_boss": {
+      "aliases": [
+        "岩石大师",
+        "rocky_boss"
+      ],
+      "kind": "guide",
+      "source": "boss/rocky_boss",
+      "text": "自然生成，找到后接近交战；进行腐化仪式时先保留活体。",
+      "where": "洞穴岩石地带，留意比普通石虾更醒目的大型个体。"
+    },
+    "boss_rocky_boss_shadow": {
+      "aliases": [
+        "腐化岩石大师",
+        "rocky_boss_shadow"
+      ],
+      "journey_route": "shadow",
+      "kind": "guide",
+      "source": "boss/rocky_boss_shadow",
+      "text": "开启钥石仪式，让友方织影者接近普通个体并完成腐化。",
+      "where": "洞穴岩石地带，先找到普通岩石大师。"
+    },
+    "boss_shadow_knight": {
+      "aliases": [
+        "暗影棋子",
+        "shadow_knight"
+      ],
+      "journey_route": "shadow",
+      "kind": "guide",
+      "source": "boss/shadow_knight",
+      "text": "新月夜依次敲开雕像，放出暗影骑士、主教和战车。要取得暗影中庭，计划一次挑战三个。",
+      "where": "找到三种可活动的棋子雕像，或在一起摆好可敲碎的雕像。"
+    },
+    "boss_shadowthrall_centipede_head": {
+      "aliases": [
+        "暗影蜈蚣",
+        "shadowthrall_centipede_head"
+      ],
+      "journey_route": "shadow",
+      "kind": "guide",
+      "source": "boss/shadowthrall_centipede_head",
+      "text": "裂隙活跃时，前往洞穴喷气孔地带的蜈蚣巢区。进入前确认路线，遇见后直接迎战，无需祭品。",
+      "where": "洞穴暗影裂隙开启后的地下危险区域。"
+    },
+    "boss_shadowthrall_horns": {
+      "aliases": [
+        "暗影裂隙三人组",
+        "shadowthrall_horns"
+      ],
+      "journey_route": "shadow",
+      "kind": "guide",
+      "source": "boss/shadowthrall_horns",
+      "text": "当洞穴裂缝激活并引来暗影随从时，可遇到由手、角、翼组成的组合。没有固定消耗的召唤材料。",
+      "where": "洞穴暗影裂隙活跃时，留意发生异变的裂缝。"
+    },
+    "boss_shadowthrall_mouth": {
+      "aliases": [
+        "暗影巨口群",
+        "shadowthrall_mouth"
+      ],
+      "journey_route": "shadow",
+      "kind": "guide",
+      "source": "boss/shadowthrall_mouth",
+      "text": "部分裂缝召来成群的巨口。遇到后先辨认生成位置和撤退通道。",
+      "where": "洞穴暗影裂隙活跃时的裂缝周围。"
+    },
+    "boss_shadowthrall_parasite": {
+      "aliases": [
+        "虚空面具",
+        "shadowthrall_parasite"
+      ],
+      "journey_route": "shadow",
+      "kind": "guide",
+      "source": "boss/shadowthrall_parasite",
+      "text": "暗影裂隙开启后留意角色预警和被面具附身的宿主。波次中优先辨认宿主及逃窜的面具。",
+      "where": "暗影裂隙相关的地表宿主袭击。"
+    },
+    "boss_sharkboi": {
+      "aliases": [
+        "霜牙",
+        "sharkboi"
+      ],
+      "kind": "guide",
+      "source": "boss/sharkboi",
+      "text": "找到海上的冰钓洞，用海钓竿钓起三条鱼触发霜牙。世界生成和海洋首领设置会影响能否遇到。",
+      "where": "外海水域，寻找特有的冰面与霜牙所在海区。"
+    },
+    "boss_shrouden": {
+      "aliases": [
+        "暗影憎恶",
+        "shrouden",
+        "暗影憎恨",
+        "umbral abomination"
+      ],
+      "journey_route": "shadow",
+      "kind": "guide",
+      "source": "boss/shrouden",
+      "text": "完成女王阶段后跟随裂隙或入口进入，使用同一套仪式推进，无独立材料消耗。",
+      "where": "暗影女王战后的裂隙下方竞技场。"
+    },
+    "boss_spat": {
+      "aliases": [
+        "钢羊",
+        "spat"
+      ],
+      "kind": "guide",
+      "source": "boss/spat",
+      "text": "沿新鲜足迹搜至终点，出现后从空旷面接近。无需消耗召唤物。",
+      "where": "跟踪地表可疑土堆，少数狩猎以钢羊结束。"
+    },
+    "boss_spiderqueen": {
+      "aliases": [
+        "蜘蛛女王",
+        "spiderqueen"
+      ],
+      "kind": "guide",
+      "source": "boss/spiderqueen",
+      "text": "三级巢继续成长且满足附近活动条件时可能化为女王。先准备好，再靠近成熟巢观察；无材料召唤。",
+      "where": "蜘蛛群落，尤其是成熟的三级蜘蛛巢。"
+    },
+    "boss_stalker": {
+      "aliases": [
+        "遗迹潜伏者",
+        "stalker"
+      ],
+      "kind": "guide",
+      "source": "boss/stalker",
+      "text": "在暗影中庭之外的洞穴搭成正确奇异骨架，夜间插入普通暗影中庭，可遇到洞穴潜伏者。",
+      "where": "洞穴遗迹的非远古大门区域。"
+    },
+    "boss_stalker_forest": {
+      "aliases": [
+        "地表潜伏者",
+        "stalker_forest"
+      ],
+      "kind": "guide",
+      "source": "boss/stalker_forest",
+      "text": "在地表拼好骨架，夜间插入普通暗影中庭。",
+      "where": "地表可放置奇异骨架的空地。"
+    },
+    "boss_toadstool": {
+      "aliases": [
+        "毒菌蟾蜍",
+        "toadstool",
+        "毒菌蟾蜍王"
+      ],
+      "kind": "guide",
+      "source": "boss/toadstool",
+      "text": "找到当前长有蘑菇的洞，带斧头砍蘑菇唤出。可先标记其他洞位。",
+      "where": "洞穴蘑菇林内，寻找长着巨大蘑菇的蟾蜍洞。"
+    },
+    "boss_toadstool_dark": {
+      "aliases": [
+        "悲惨的毒菌蟾蜍",
+        "toadstool_dark"
+      ],
+      "kind": "guide",
+      "source": "boss/toadstool_dark",
+      "text": "把中毒金丝雀带到普通召唤蘑菇旁放出，等鸟爆裂并使蘑菇变种，再用斧头砍击。",
+      "where": "同一批洞穴蟾蜍洞，先找到有普通蘑菇的入口。"
+    },
+    "boss_twinofterror1": {
+      "aliases": [
+        "双子魔眼",
+        "twinofterror1"
+      ],
+      "kind": "guide",
+      "source": "boss/twinofterror1",
+      "text": "先把一份噩梦燃料交给盒中泰拉，使它进入腐化状态，再激活并等夜间降临。",
+      "where": "地表，使用同一个盒中泰拉。"
+    },
+    "boss_vault_pillar_guard": {
+      "aliases": [
+        "远古守卫塔",
+        "vault_pillar_guard"
+      ],
+      "journey_route": "shadow",
+      "kind": "guide",
+      "source": "boss/vault_pillar_guard",
+      "text": "从远古档案馆进入圣所并抵达钥石房。给四个基座各送一个安全脉冲唤醒守卫；结束试炼后用拉杆取得四只发光象鼻虫，填满插槽取钥石。",
+      "where": "洞穴圣所的钥石房。"
+    },
+    "boss_wagboss_robot": {
+      "aliases": [
+        "战争瓦器人",
+        "wagboss_robot",
+        "瓦器人",
+        "战争机器人",
+        "warbot",
+        "w.a.r.b.o.t."
+      ],
+      "journey_route": "lunar",
+      "kind": "guide",
+      "source": "boss/wagboss_robot",
+      "text": "首次给瓦格斯塔夫已捕获的天体仇灵，操作旁边的选择器。天体后裔打完后，制作底座与部件重建机体，再重复捕获流程。",
+      "where": "隐士岛瓦器人场地，珍珠搬离后的原址。"
+    },
+    "boss_walrus": {
+      "aliases": [
+        "海象父子",
+        "walrus"
+      ],
+      "kind": "guide",
+      "source": "boss/walrus",
+      "text": "冬季白天从营地出来狩猎，跟随营地周边足迹。开战前把护卫冰猎犬和海象拉开。",
+      "where": "冬季有圆形营地的地表海象巢。"
+    },
+    "boss_warg": {
+      "aliases": [
+        "座狼",
+        "warg",
+        "普通座狼",
+        "normal warg",
+        "regular warg"
+      ],
+      "kind": "guide",
+      "source": "boss/warg",
+      "text": "连续检查土堆跟踪猎物；终点随世界进度和概率可能出现座狼或钢羊。没有投料召唤。",
+      "where": "地表可疑土堆的动物足迹终点。"
+    },
+    "boss_warglet": {
+      "aliases": [
+        "小座狼",
+        "warglet"
+      ],
+      "kind": "guide",
+      "source": "boss/warglet",
+      "text": "世界进度足够后，部分猎犬波次会把普通猎犬升级为小座狼。先听袭击预警，再引到空地。",
+      "where": "地表猎犬袭击，留意混在犬群中的小型座狼。"
+    },
+    "boss_worm_boss": {
+      "aliases": [
+        "巨大洞穴蠕虫",
+        "worm_boss"
+      ],
+      "kind": "guide",
+      "source": "boss/worm_boss",
+      "text": "世界进度足够后可能替代一次蠕虫袭击。开启暗影仪式且缺对应祭品时，可等后续符合条件的波次。",
+      "where": "洞穴蠕虫袭击波次；通常出现在玩家所在的洞穴区域。"
+    },
+    "boss_worm_boss_shadow": {
+      "aliases": [
+        "腐化巨大洞穴蠕虫",
+        "worm_boss_shadow"
+      ],
+      "journey_route": "shadow",
+      "kind": "guide",
+      "source": "boss/worm_boss_shadow",
+      "text": "开启钥石仪式后在洞穴等袭击。缺此祭品时，仪式会影响巨大蠕虫生成。让友方织影者先腐化活体。",
+      "where": "洞穴蠕虫袭击波次，需等待巨大洞穴蠕虫。"
+    },
+    "item_alterguardianhatshard": {
+      "aliases": [
+        "启迪碎片",
+        "enlightened shard",
+        "alterguardianhatshard"
+      ],
+      "amount": 1,
+      "item": "alterguardianhatshard",
+      "kind": "item",
+      "route": "journey_lunar",
+      "source": "lunar/rift",
+      "text": "开启月亮裂隙用一枚启迪碎片。带去地表找瓦格斯塔夫的实验设备。"
+    },
+    "item_atrium_key": {
+      "aliases": [
+        "远古钥匙",
+        "ancient key",
+        "atrium key",
+        "atrium_key"
+      ],
+      "amount": 1,
+      "item": "atrium_key",
+      "kind": "item",
+      "route": "journey_shadow",
+      "source": "shadow/weaver",
+      "text": "召唤织影者要使用已插入远古钥匙、正等待织影者的大门。"
+    },
+    "item_dreadstone": {
+      "aliases": [
+        "绝望石",
+        "dreadstone"
+      ],
+      "amount": 5,
+      "item": "dreadstone",
+      "kind": "item",
+      "route": "journey_shadow",
+      "source": "shadow/repair",
+      "text": "击败远古织影者后，向远古大门旁的第一只召唤之手提交五块绝望石。"
+    },
+    "item_fossil_piece": {
+      "aliases": [
+        "化石碎片",
+        "化石片",
+        "化石",
+        "fossil piece",
+        "fossil_piece"
+      ],
+      "amount": 8,
+      "item": "fossil_piece",
+      "kind": "item",
+      "route": "journey_shadow",
+      "source": "shadow/weaver",
+      "text": "在洞穴暗影中庭的远古大门旁，用八块化石碎片拼成正确的骨架。"
+    },
+    "item_vault_key": {
+      "aliases": [
+        "圣所钥石",
+        "钥石",
+        "vault key",
+        "vault_key"
+      ],
+      "amount": 1,
+      "item": "vault_key",
+      "kind": "item",
+      "route": "journey_shadow",
+      "source": "shadow/ritual",
+      "text": "把圣所钥石带到修复后的远古大门，交给第二只召唤之手。"
+    },
+    "query_journey_lunar": {
+      "aliases": [
+        "月亮主线",
+        "月亮线",
+        "月亮路线"
+      ],
+      "kind": "route",
+      "route": "journey_lunar",
+      "source": "lunar/overview",
+      "text": "从三座祭坛到隐士岛，跟随瓦格斯塔夫调查月亮裂隙。"
+    },
+    "query_journey_shadow": {
+      "aliases": [
+        "暗影主线",
+        "暗影线",
+        "暗影路线"
+      ],
+      "kind": "route",
+      "route": "journey_shadow",
+      "source": "shadow/overview",
+      "text": "穿过遗迹与圣所，完成中庭的暗影仪式。"
+    },
+    "recipe_upgrade": {
+      "aliases": [
+        "精制旅人折叠工具",
+        "精制折叠工具",
+        "折叠工具",
+        "lumine_travel_multitool_refined"
+      ],
+      "kind": "recipe",
+      "route": "upgrade",
+      "text": "精制旅人折叠工具的制作条件以本机配方为准。"
+    },
+    "stalker_atrium": {
+      "aliases": [
+        "远古织影者",
+        "暗影织影者",
+        "暗影编织者",
+        "远古编织者",
+        "织影者",
+        "ancient fuelweaver",
+        "fuelweaver",
+        "stalker_atrium"
+      ],
+      "items": {
+        "atrium_key": 1,
+        "fossil_piece": 8,
+        "shadowheart": 1
+      },
+      "journey_route": "shadow",
+      "kind": "summon",
+      "source": "shadow/weaver",
+      "text": "在洞穴暗影中庭，给远古大门插钥匙并确认它可召唤。在门旁用八块化石碎片拼成正确骨架，等原版判定入夜且无其他织影者，再交普通暗影中庭。"
+    }
+  },
+  "tools": {
+    "get_inventory": {
+      "output": "materials",
+      "scope": "goal",
+      "version": 2
+    },
+    "get_preconditions": {
+      "output": "preconditions",
+      "scope": "goal",
+      "version": 2
+    },
+    "get_progress": {
+      "output": "progress",
+      "scope": "goal",
+      "version": 1
+    },
+    "get_query_evidence": {
+      "output": "query_evidence",
+      "scope": "query",
+      "version": 1
+    },
+    "get_question_evidence": {
+      "output": "question_evidence",
+      "scope": "bundle",
+      "version": 1
+    },
+    "get_recipe_path": {
+      "output": "recipe",
+      "scope": "upgrade",
+      "version": 2
+    },
+    "get_route_summary": {
+      "output": "routes",
+      "scope": "routes",
+      "version": 3
+    },
+    "search_guide": {
+      "output": "references",
+      "scope": "knowledge",
+      "version": 1
+    }
+  }
+}

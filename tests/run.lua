@@ -1,5 +1,5 @@
 local suites = {quick = {"data"}, core = {"recording"},
-    full = {"data", "recording", "flow", "skilltree", "statue", "wind_dash", "electro", "dendro", "hydro", "pyro", "cryo"}}
+    full = {"data", "recording", "flow", "skilltree", "statue", "wind_dash", "electro", "dendro", "hydro", "pyro", "cryo", "gear", "advisor"}}
 
 return function(level, module)
     local passed, failed = 0, 0

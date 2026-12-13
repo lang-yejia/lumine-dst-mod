@@ -39,7 +39,7 @@ local function Node(branch, suffix, title, description, icon, dx, row, requires,
 end
 
 local element = Branch("lumine_elements", "元素共鸣", "wilson_alchemy_gem_1", -204)
-local foundation = Node(element, "element_foundation", "元素之门", "开启元素共鸣分支。学习对应元素后，仍需在七天神像处供奉并共鸣。",
+local foundation = Node(element, "element_foundation", "元素之门", "开启元素共鸣分支。学习对应元素后，可与已经完成元素转化的七天神像共鸣。",
     "wilson_alchemy_gem_1", 0, 1, nil, {type = "unlock_feature", key = "element_foundation"})
 M.foundation = foundation
 local wind = Node(element, "element_wind", "风元素", "允许与风共鸣，使用顺风而行、风行与风涡剑。",

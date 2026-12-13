@@ -4,6 +4,7 @@ local Widget = require("widgets/widget")
 local ImageButton = require("widgets/imagebutton")
 local Text = require("widgets/text")
 local Companion = require("paimon/companion")
+local Advisor = require("paimon/advisor")
 local C = require("paimon/config")
 local FONT = NEWFONT or UIFONT
 
@@ -46,6 +47,8 @@ local Wishes = Class(Screen,function(self,owner,pet)
     local hint=self.root:AddChild(Text(FONT,24,"带证物给派蒙；图文线索请查看旅行手册"))
     hint:SetPosition(0,-145);hint:SetColour(.30,.22,.14,1);hint:SetClickable(false)
     self.closebutton=Button(L(4,"关闭"),-195,180,function()self:Close()end)
+    self.closebutton:SetPosition(108,-195)
+    Button("旅途向导",-195,195,function()Advisor.Request("open")end):SetPosition(-102,-195)
     self.default_focus=self.closebutton
     owner._paimon_wishes=self
     self:Refresh()

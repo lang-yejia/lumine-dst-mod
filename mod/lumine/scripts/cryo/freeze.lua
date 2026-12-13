@@ -22,9 +22,9 @@ return function(caster, target, duration)
         end
     end
     mark.clear = function() mark:Remove() end
-    -- Register the expiry before AddColdness creates its native thaw timer.
-    -- DST rounds both tasks to simulation ticks, so their insertion order matters.
-    mark.task = target:DoTaskInTime(duration, mark.clear)
+    -- Same-tick tasks have no stable execution order in DST. Expire one tick
+    -- before native Thaw replaces the task token and adds its ten-second phase.
+    mark.task = target:DoTaskInTime(math.max(0, duration - FRAMES), mark.clear)
     freezable:AddColdness(Rules.coldness, duration)
     if not freezable:IsFrozen() then mark.task:Cancel() return end
     mark.native_task = freezable.wearofftask

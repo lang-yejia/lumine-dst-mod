@@ -1,6 +1,7 @@
 local M = {
     order = {"wind", "geo", "electro", "dendro", "hydro", "pyro", "cryo"},
     bonus = {health = 20, sanity = 10, hunger = 10},
+    ritual_duration = 2.6,
 }
 
 M.wind = {name="风", rgb={101,197,183}, use="wind", emblem="wind-emblem", playable=true}
@@ -11,12 +12,29 @@ M.hydro = {name="水", rgb={88,169,220}, gem="blue", material="bluegem", emblem=
 M.pyro = {name="火", rgb={227,110,77}, gem="red", material="redgem", emblem="pyro-emblem", playable=true}
 M.cryo = {name="冰", rgb={155,217,231}, gem="blue", material="ice", emblem="cryo-emblem", playable=true}
 
+local accents = {
+    wind = {"feather_crow", 1}, geo = {"rocks", 4}, electro = {"goldnugget", 1},
+    dendro = {"pinecone", 2}, hydro = {"kelp", 2}, pyro = {"charcoal", 2}, cryo = {"ice", 2},
+}
+
 M.by_item, M.by_wire = {}, {}
 for index, id in ipairs(M.order) do
     local element = M[id]
     element.item = "lumine_" .. id .. "_essence"
     element.wire, element.bit = index, 2 ^ (index - 1)
+    element.build = "lumine_statue_" .. id
+    element.offering = {{element.item, 1}, accents[id]}
     M.by_wire[index], M.by_item[element.item] = id, id
+end
+
+function M.Get(id)
+    if type(id) == "string" and M.by_item["lumine_" .. id .. "_essence"] then return M[id] end
+end
+
+function M.MaterialName(prefab)
+    local id = M.by_item[prefab]
+    if id then return M[id].name .. "元素力" end
+    return STRINGS.NAMES[string.upper(prefab)] or prefab
 end
 
 function M.Has(mask, bit)

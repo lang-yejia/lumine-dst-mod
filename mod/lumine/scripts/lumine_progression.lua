@@ -1,4 +1,5 @@
 -- Shared, ordered data for server progress and the client journal.
+local Cryo = require("cryo/rules")
 local M = {}
 
 M.MILESTONES = {
@@ -110,7 +111,7 @@ M.ELEMENT_SKILLS = {
     {id="pyro_burst", element="火", name="爆炎状态", hint="饱食和持续理智消耗提高到 1.5 倍。再次操作或元素力不足 7 点时退出。", atlas="images/element/pyro-burst.xml", icon="pyro-burst.tex"},
     {id="cryo_guard", element="冰", name="寒冰护体", hint="冰盾抵消一次攻击，破裂后 20 秒恢复。击碎冻结目标时，当前攻击伤害翻倍。", atlas="images/element/cryo-passive.xml", icon="cryo-passive.tex"},
     {id="cryo_infusion", element="冰", name="霜刃附魔", hint="为当前旅行者剑附魔，接下来四次有效攻击产生冰柱。换下武器结束附魔。", atlas="images/element/cryo-infusion.xml", icon="cryo-infusion.tex"},
-    {id="cryo_meteor", element="冰", name="极寒冰陨", hint="向落点投出冰锥并留下 8 秒领域。身处领域时，旅行者剑命中自动产生冰柱。", atlas="images/element/cryo-meteor.xml", icon="cryo-meteor.tex"},
+    {id="cryo_meteor", element="冰", name="极寒冰陨", hint=string.format("向落点投出冰锥并留下 %d 秒领域。身处领域时，旅行者剑命中自动产生冰柱。", Cryo.field.duration), atlas="images/element/cryo-meteor.xml", icon="cryo-meteor.tex"},
 }
 
 return M

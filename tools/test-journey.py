@@ -14,7 +14,7 @@ except ImportError:
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("level", choices=("quick", "core", "full"))
-parser.add_argument("--module", choices=("data", "recording", "flow", "skilltree", "statue", "wind_dash", "electro", "dendro", "hydro", "pyro", "cryo"))
+parser.add_argument("--module", choices=("data", "recording", "flow", "skilltree", "statue", "wind_dash", "electro", "dendro", "hydro", "pyro", "cryo", "gear", "advisor"))
 parser.add_argument("--file", action="append", help="Limit quick syntax checks to this Lua file; repeat as needed.")
 parser.add_argument("--dst-root", type=Path, help="Path to the installed Don't Starve Together folder.")
 args = parser.parse_args()
@@ -41,6 +41,15 @@ if args.module == "cryo" or args.level == "full":
     with ZipFile(dst / "data/databundles/scripts.zip") as bundle:
         source = bundle.read("scripts/components/freezable.lua").decode("utf-8-sig")
         runtime.globals().package.preload["native_freezable"] = runtime.compile(source, name="@DST/components/freezable.lua")
+
+if args.module == "gear" or args.level == "full":
+    from zipfile import ZipFile
+    dst = args.dst_root or Path(os.environ.get("DST_ROOT", "F:/SteamLibrary/steamapps/common/Don't Starve Together"))
+    with ZipFile(dst / "data/databundles/scripts.zip") as bundle:
+        for name in ("class", "util/sourcemodifierlist", "components/armor", "components/finiteuses",
+                     "components/forgerepair", "components/forgerepairable", "components/equippable", "components/tool"):
+            source = bundle.read(f"scripts/{name}.lua").decode("utf-8-sig")
+            runtime.globals().package.preload[name] = runtime.compile(source, name=f"@DST/{name}.lua")
 
 if args.module == "skilltree" or args.level == "full":
     from zipfile import ZipFile

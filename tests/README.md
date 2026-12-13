@@ -24,7 +24,9 @@ py -3 -m pip install --target .tools/journey-lua -r tests/requirements.txt
 - 修改水元素时运行 `py -3 tools/test-journey.py core --module hydro`。该测试覆盖水滴的生成与扣费、水纹剑的轨迹和潮湿，以及水泡的仇恨、生命值、爆炸和清理。
 - 修改火元素时运行 `py -3 tools/test-journey.py core --module pyro`。该测试模拟随身火环、资源倍率、按下与抬起、递增伤害、爆炸目标和中断清理。
 - 修改冰元素时运行 `py -3 tools/test-journey.py core --module cryo`。该测试读取本机原版冻结组件，覆盖冰盾拦截、破冰结算、真实武器限制、附魔去重、冰陨落点、领域、抗性和存档清理。
+- 修改旅行装备耐久或修补时运行 `py -3 tools/test-journey.py core --module gear`。该测试读取本机原版耐久、装备和锻造修补组件，覆盖 12 件装备、套件消耗、归零优先级、所有权、装备切换和读档。
 - 只改章节数据时运行 `py -3 tools/test-journey.py quick --module data`。改图集时可直接运行 `py -3 tools/check-journey-assets.py`。
+- 修改派蒙离线规划时运行 `py -3 tools/test-journey.py quick --module advisor`。用例覆盖两个终局、地表与洞穴、营地库存、自报材料、目标切换、暂停恢复和过期请求。实机步骤见 [派蒙旅途向导验收](manual/paimon-advisor.md)。
 - 修改交付、奖励、存档或权威逻辑时运行核心。涉及背包、存档或游戏动作衔接时，再运行 `py -3 tools/test-journey.py full --module flow`。它只执行模拟集成，不扫描资源或语法。
 - 完成一个里程碑时运行一次完整测试。已经通过且受影响范围之外的检查可以沿用上次结果。
 

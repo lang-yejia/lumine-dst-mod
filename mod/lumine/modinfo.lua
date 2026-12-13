@@ -1,7 +1,7 @@
 name = "Lumine (Journey Preview)"
 description = "Local preview: Lumine journey, elemental skills, Paimon, gear reforging and survivor relic pages."
 author = "Local Development"
-version = "0.45.1"
+version = "0.48.0"
 forumthread = ""
 api_version = 10
 dst_compatible = true
@@ -14,6 +14,16 @@ icon = "modicon.tex"
 server_filter_tags = { "character" }
 
 configuration_options = {
+    {
+        name = "paimon_local_search",
+        label = "派蒙本机向导服务",
+        hover = "单人房主可使用本机向导服务。AI 分析按计划执行只读查询。使用云端模型时会提交本轮问题及需要的核实证据。",
+        options = {
+            {description = "关闭", data = false},
+            {description = "开启", data = true},
+        },
+        default = false,
+    },
     {
         name = "statue_test_refill",
         label = "神像测试补能",

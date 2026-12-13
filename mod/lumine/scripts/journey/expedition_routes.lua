@@ -77,7 +77,7 @@ return {
             }},
             {title="织影者与裂隙", lanes={
                 {title="前置合流", steps={
-                    Step("weaver","召唤远古织影者","stalker_atrium","先把远古钥匙插进大门。带着暗影中庭在门前搭八块化石，确保骨架成形正确；等夜间把普通暗影中庭插入。击败后带走暗影香炉。",{{"atrium_key",1},{"fossil_piece",8},{"shadowheart",1},{"thurible",1,"击败后拾取"}},"stalker_atrium"),
+                    Step("weaver","召唤远古织影者","stalker_atrium","在洞穴的暗影中庭，将远古钥匙插入大门，确认大门处于等待织影者的状态。在门旁用八块化石碎片拼成正确形态的骨架。等原版世界判定入夜，且没有其他织影者存在时，向骨架交普通暗影中庭。击败后带走暗影香炉。",{{"atrium_key",1},{"fossil_piece",8},{"shadowheart",1},{"thurible",1,"击败后拾取"}},"stalker_atrium"),
                     Step("repair","召唤之手与暗影裂隙","atrium_gate","击败织影者后回到远古大门附近，向第一只召唤之手交五块绝望石。查理修复大门并开启洞穴暗影裂隙。绝望石可先从梦魇疯猪处准备。",{{"dreadstone",5}}),
                 }},
                 {title="可并行准备", steps={

@@ -1,4 +1,5 @@
 local armor = require("lumine_gear_stats").armor
+local Durability = require("lumine_gear_durability")
 
 local AddUpgradeTarget = require("lumine_upgrade")
 
@@ -56,6 +57,7 @@ local function MakeArmor(data)
         -- character symbols use separate assets and keep their current size.
         inst.AnimState:SetScale(1.5, 1.5)
         inst:AddTag("lumine_armor")
+        inst:AddTag("show_broken_ui")
         MakeInventoryFloatable(inst, "small", .1, .75)
         inst.entity:SetPristine()
         if not TheWorld.ismastersim then return inst end
@@ -70,6 +72,7 @@ local function MakeArmor(data)
         inst.components.equippable.restrictedtag = "lumine"
         inst.components.equippable:SetOnEquip(OnEquip)
         inst.components.equippable:SetOnUnequip(OnUnequip)
+        Durability.Install(inst, name)
         AddUpgradeTarget(inst, name)
         return inst
     end

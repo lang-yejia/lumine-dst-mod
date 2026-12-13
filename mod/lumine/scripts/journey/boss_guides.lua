@@ -177,18 +177,18 @@ Boss("alterguardian_phase4_lunarrift", "天体后裔", "主线后续首领", "�
     "从瓦器人战留足剩余护甲、武器和治疗。", "持续移动躲避地面月能区，关注自身位置和月能形态。",
     "掉落天体宝石、纯粹辉煌、电线和齿轮。天体宝石可升级启迪之冠。",
     "首次击败解锁后续瓦器人重建与月亮装备路线。", {route="lunar", related={"wagboss_robot"}, items={{"purebrilliance"},{"lunar_seed"}}})
-Boss("mutateddeerclops", "晶体独眼巨鹿", "月亮变异首领", "有月亮裂隙的地表，留意巨鹿死亡处。",
-    "开启裂隙后击败普通巨鹿。观察月能幻灵是否前往尸体并完成附身。",
+Boss("mutateddeerclops", "晶体独眼巨鹿", "月亮变异首领", "地表普通巨鹿死亡的位置。",
+    "在地表有活跃月亮裂隙时，在陆地击败普通巨鹿并避免点燃尸体。月能幻灵有机会附身，把它变成晶体独眼巨鹿。",
     "保暖、备用护甲和位面武器。", "在冰晶与冻结区域成形前拉开，留意附身后的攻击范围。",
-    "纯粹辉煌和可用于亮茄加工的冷却液。", "继续寻找其他可附身的巨兽。", {related={"deerclops","mutatedbearger"}, items={{"coolant"},{"purebrilliance"}}})
-Boss("mutatedbearger", "装甲熊獾", "月亮变异首领", "有月亮裂隙的地表，熊獾的尸体附近。",
-    "击败普通熊獾后让月能幻灵接近尸体完成附身。先将战场移离基地。",
+    "纯粹辉煌和可用于亮茄加工的冷却液。", "继续寻找其他可附身的巨兽。", {related={"deerclops","mutatedbearger"}, items={{"coolant"},{"purebrilliance"}}, mutation_tuning="SPAWN_MUTATED_DEERCLOPS"})
+Boss("mutatedbearger", "装甲熊獾", "月亮变异首领", "地表普通熊獾死亡的位置。",
+    "在地表有活跃月亮裂隙时，在陆地击败普通熊獾并避免点燃尸体。月能幻灵有机会附身，把它变成装甲熊獾。",
     "备用护甲、位面武器和治疗。", "留意冲撞、震地和抛射物，不在墙角打。",
-    "纯粹辉煌和冷却液可用于亮茄装备制作。", "观察裂隙附近其他附身活动。", {related={"bearger","mutatedwarg"}, items={{"coolant"},{"purebrilliance"}}})
-Boss("mutatedwarg", "附身座狼", "月亮变异首领", "有月亮裂隙的地表，座狼死亡区域。",
-    "沿足迹找到并击败座狼，等待月能幻灵尝试附身。",
+    "纯粹辉煌和冷却液可用于亮茄装备制作。", "观察裂隙附近其他附身活动。", {related={"bearger","mutatedwarg"}, items={{"coolant"},{"purebrilliance"}}, mutation_tuning="SPAWN_MUTATED_BEARGER"})
+Boss("mutatedwarg", "附身座狼", "月亮变异首领", "地表普通座狼死亡的位置。",
+    "在地表有活跃月亮裂隙时，沿足迹找到普通座狼，在陆地击败它并避免点燃尸体。月能幻灵有机会附身。",
     "位面武器、治疗和清理猎犬群的手段。", "留意地面冰效与新出现的猎犬，先把包围打出缺口。",
-    "纯粹辉煌、冷却液及月亮相关材料。", "带材料回亮茄工坊准备后续月亮挑战。", {related={"warg","mutateddeerclops"}, items={{"coolant"},{"purebrilliance"}}})
+    "纯粹辉煌、冷却液及月亮相关材料。", "带材料回亮茄工坊准备后续月亮挑战。", {related={"warg","mutateddeerclops"}, items={{"coolant"},{"purebrilliance"}}, mutation_tuning="SPAWN_MUTATED_WARG"})
 Boss("gestalt_guard_evolved", "敌意虚影", "月亮裂隙精英", "天体后裔之后的地表月亮裂隙活动区。",
     "给启迪之冠装满五颗天体宝石并戴上，在地上放三枚充能月亮碎片，等待它们转化成敌意虚影。",
     "位面武器、位面防具与治疗。", "看清冲击方向，保持移动空间。瓦器人任务可另找普通或高阶幻灵。",

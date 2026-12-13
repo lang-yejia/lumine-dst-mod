@@ -36,7 +36,7 @@ local function Setup()
             SetPosition = function(_, a, b, c) e.x, e.y, e.z = a, b, c end,
             GetRotation = function() return e.rotation or 0 end,
             SetRotation = function(_, n) e.rotation = n end,
-            SetScale = function() end,
+            SetScale = function(_, a, b, c) e.scale = {a, b, c} end,
         }
         e.AnimState = {
             PlayAnimation = function(_, name) e.animation = name end,
@@ -170,7 +170,11 @@ local function Setup()
         e.components.freezable = require("native_freezable")(e)
         return e
     end
-    SpawnPrefab = function(name) return Entity(name) end
+    SpawnPrefab = function(name)
+        local entity = Entity(name)
+        entity.spawn_time = w.time
+        return entity
+    end
     function w.Count(name)
         local count = 0
         for _, e in ipairs(w.entities) do if e.prefab == name then count = count+1 end end
@@ -228,6 +232,94 @@ local function Setup()
 end
 
 return function(test)
+    test("freeze expires before native thaw but never cancels a later freeze from another source", function()
+        local w, cryo = Setup()
+        local enemy = w.Actor("spider", 2, 0)
+        require("cryo/freeze")(cryo, enemy, 2)
+        w.Advance(1.9)
+        assert(enemy.components.freezable:IsFrozen())
+        w.Advance(.1)
+        assert(not enemy.components.freezable:IsFrozen())
+        require("cryo/freeze")(cryo, enemy, 2)
+        w.Advance(1)
+        enemy.components.freezable:AddColdness(2, 5)
+        w.Advance(1.1)
+        assert(enemy.components.freezable:IsFrozen() and not enemy._lumine_cryo_freeze)
+    end)
+
+    test("shield is hidden at rest without losing protection, combat shows it and timeout hides it", function()
+        local w, cryo = Setup()
+        local enemy = w.Actor("spider", 2, 0)
+        local ally = w.Actor("spider", 2, 1)
+        ally.ally = true
+        assert(cryo.shield and not cryo.shield_fx)
+        w.owner:PushEvent("newcombattarget", {target = ally})
+        assert(not cryo.shield_fx)
+        w.owner:PushEvent("newcombattarget", {target = enemy})
+        local fx = assert(cryo.shield_fx)
+        assert(fx.prefab == "lumine_cryo_shield_fx" and fx.parent == w.owner)
+        cryo:MarkCombat(enemy)
+        assert(cryo.shield_fx == fx, "repeated events must not duplicate the shield")
+        w.Advance(Rules.shield.combat_linger + 1)
+        assert(cryo.shield and not cryo.shield_fx and not fx:IsValid())
+        local hp = w.owner.components.health.currenthealth
+        w.owner.components.combat:GetAttacked(enemy, 9999)
+        assert(w.owner.components.health.currenthealth == hp and not cryo.shield)
+    end)
+
+    test("live combat target keeps shield visible and death or switching element clears it", function()
+        local w, cryo = Setup()
+        local enemy = w.Actor("spider", 2, 0)
+        w.owner.components.combat.target = enemy
+        w.Advance(Rules.shield.combat_linger + 2)
+        assert(cryo.shield_fx and cryo.shield)
+        enemy:Remove()
+        w.Advance(Rules.shield.combat_linger + 1)
+        assert(cryo.shield and not cryo.shield_fx)
+        local other = w.Actor("spider", 2, 1)
+        cryo:MarkCombat(other)
+        local fx = assert(cryo.shield_fx)
+        w.owner.components.luminejourney.active_element = "wind"
+        cryo:Refresh()
+        assert(not fx:IsValid() and not cryo.shield and cryo.combat_until == 0)
+    end)
+
+    test("enlarged pillars hit the expanded radius once and scale all three visual spikes", function()
+        local w, cryo = Setup()
+        local enemy = w.Actor("spider", 3.4, 0)
+        local outside = w.Actor("spider", 4.5, 0)
+        local ally = w.Actor("spider", 3, 1)
+        ally.ally = true
+        cryo:Pillars(0, 0)
+        Near(enemy.components.health.currenthealth, 970)
+        Near(outside.components.health.currenthealth, 1000)
+        Near(ally.components.health.currenthealth, 1000)
+        local count = 0
+        for _, fx in ipairs(w.entities) do
+            if fx.prefab == "deerclops_icespike_fx" then
+                count = count + 1
+                for _, value in ipairs(fx.scale) do Near(value, 1.5) end
+                Near(math.sqrt(fx.x^2 + fx.z^2), Rules.infusion.pillar_spread)
+            end
+        end
+        assert(count == 3)
+    end)
+
+    test("lance faces its actual destination and follows a nearly straight descending path", function()
+        local w, cryo = Setup()
+        local projectile = SpawnPrefab("lumine_cryo_meteor")
+        require("cryo/attacks").Launch(cryo, projectile, {x = 0, z = 12})
+        Near(projectile.y, 3.6)
+        Near(projectile.rotation, -90)
+        w.Advance(.3)
+        assert(projectile.z > 4 and projectile.z < 6)
+        local t = projectile.z / 12
+        Near(projectile.y, 3.6 * (1 - t) + .12 * math.sin(t * math.pi))
+        assert(projectile.y < 3.6, "no high parabolic lob")
+        w.Advance(.5)
+        assert(not projectile:IsValid() and cryo.field)
+    end)
+
     test("shield blocks a lethal regular and planar hit before health changes, then recharges", function()
         local w, cryo = Setup()
         local enemy = w.Actor("spider", 2, 0)
@@ -323,7 +415,7 @@ return function(test)
         assert(not enemy.components.freezable:IsFrozen())
     end)
 
-    test("meteor clamps the mouse range, pays at release, and creates a fixed eight second field", function()
+    test("meteor clamps its range and creates one fixed field with a twelve-second enchantment", function()
         local w, cryo = Setup()
         local enemy = w.Actor("spider",12,0)
         local ally = w.Actor("spider",12,1)
@@ -339,9 +431,19 @@ return function(test)
         Near(enemy.components.health.currenthealth,900)
         Near(ally.components.health.currenthealth,1000)
         assert(enemy.components.freezable:IsFrozen() and cryo.field)
+        assert(w.Count("lumine_cryo_field") == 1 and w.Count("lumine_cryo_meteor_wave") == 0)
+        Near(cryo.field_until, cryo.field.spawn_time + 12)
+        Near(w.owner._lumine_cryo_field_until:value(), cryo.field_until)
+        w.owner.Transform:SetPosition(8, 0, 0)
+        assert(cryo:InField())
+        w.owner.Transform:SetPosition(7.99, 0, 0)
+        assert(not cryo:InField())
         w.Advance(3.01)
         assert(not enemy.components.freezable:IsFrozen())
-        w.Advance(5)
+        w.owner.Transform:SetPosition(8, 0, 0)
+        w.Advance(cryo.field_until - w.time - .05)
+        assert(cryo:InField())
+        w.Advance(.1)
         assert(not cryo.field and w.owner._lumine_cryo_field_until:value()==0)
     end)
 
@@ -423,7 +525,7 @@ return function(test)
         w.owner.components.combat:GetAttacked(enemy,5000)
         assert(not first.shield and second.shield and second_owner.components.health.currenthealth==1000)
         first.field = SpawnPrefab("lumine_cryo_field")
-        first.field_until=w.time+8
+        first.field_until=w.time+Rules.field.duration
         assert(first:InField() and not second:InField())
         first:Clear()
         assert(second.shield)

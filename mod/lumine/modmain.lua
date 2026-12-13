@@ -8,6 +8,7 @@ PrefabFiles = {
 	"lumine_dull_blade",
 	"alchemy_table",
 	"lumine_journal",
+	"lumine_advisor_camp",
 	"lumine_wind_tornado",
 	"lumine_electro_sparks",
 	"lumine_dendro_fx",
@@ -19,6 +20,8 @@ PrefabFiles = {
 	"lumine_seven_statue",
 	"lumine_element_essence",
 	"lumine_armor",
+	"lumine_travel_repair_kit",
+	"lumine_travel_multitool",
 	"lumine_insight",
 	"lumine_paimon",
 	"lumine_paimon_cake",
@@ -50,6 +53,10 @@ Assets = {
 	Asset("IMAGE", "images/inventoryimages/lumine_aranara_hut-icon.tex"),
 	Asset("ATLAS", "images/inventoryimages/lumine_paimon_cake.xml"),
 	Asset("IMAGE", "images/inventoryimages/lumine_paimon_cake.tex"),
+	Asset("ATLAS", "images/inventoryimages/lumine_travel_repair_kit.xml"),
+	Asset("IMAGE", "images/inventoryimages/lumine_travel_repair_kit.tex"),
+	Asset("ATLAS", "images/inventoryimages/lumine_travel_multitool.xml"),
+	Asset("IMAGE", "images/inventoryimages/lumine_travel_multitool.tex"),
 	Asset("IMAGE", "images/element/wind-emblem.tex"),
 	Asset("ATLAS", "images/element/wind-emblem.xml"),
 	Asset("IMAGE", "images/element/wind-passive.tex"),
@@ -205,6 +212,50 @@ end
 
 -- 派蒙的原版宠物链、背包、向导、对话和旅途心愿。
 AddPlayerPostInit(GLOBAL.require("compat/lumine_identity").Attach)
+local GearDurability = GLOBAL.require("lumine_gear_durability")
+local RepairData = GLOBAL.require("lumine_gear_repair_data")
+-- The native client action matches tags against this table before offering REPAIR.
+for _, kit in ipairs(RepairData.KITS) do GLOBAL.FORGEMATERIALS[string.upper(kit.material)] = kit.material end
+RegisterInventoryItemAtlas("images/inventoryimages/lumine_travel_repair_kit.xml", "lumine_travel_repair_kit.tex")
+RegisterInventoryItemAtlas("images/inventoryimages/lumine_travel_multitool.xml", "lumine_travel_multitool.tex")
+AddPlayerPostInit(function(owner)
+    if GLOBAL.TheWorld.ismastersim then owner:AddComponent("lumineautorepair") end
+end)
+
+AddModRPCHandler("LUMINE_GEAR", "auto_repair", function(owner, enabled)
+    if owner and type(enabled) == "boolean" and owner.components.lumineautorepair then
+        owner.components.lumineautorepair:SetEnabled(enabled)
+    end
+end)
+
+-- Swords can also be used by other survivors, who do not have Lumine's settings panel.
+local auto_repair_action = AddAction("LUMINE_TOGGLE_AUTO_REPAIR", "切换装备自动修补", function(act)
+    local item, owner = act.invobject, act.doer
+    local auto = owner and owner.components.lumineautorepair
+    local inventoryitem = item and item.components.inventoryitem
+    if not auto or not item or not item:IsValid() or not RepairData.BY_PREFAB[item.prefab]
+        or not inventoryitem or inventoryitem:GetGrandOwner() ~= owner then
+        return false
+    end
+    auto:SetEnabled(owner:HasTag(GearDurability.DISABLED_TAG))
+    return true
+end)
+auto_repair_action.rmb = true
+auto_repair_action.strfn = function(act)
+    return act.doer and act.doer:HasTag(GearDurability.DISABLED_TAG) and "ENABLE" or "DISABLE"
+end
+GLOBAL.STRINGS.ACTIONS.LUMINE_TOGGLE_AUTO_REPAIR = {ENABLE = "开启装备自动修补", DISABLE = "关闭装备自动修补"}
+for _, sg in ipairs({"wilson", "wilson_client"}) do
+    AddStategraphActionHandler(sg, GLOBAL.ActionHandler(auto_repair_action, "doshortaction"))
+end
+AddComponentAction("INVENTORY", "forgerepair", function(item, owner, actions, right)
+    local inventoryitem = item.replica.inventoryitem
+    if right and RepairData.BY_PREFAB[item.prefab] and owner:HasTag("player") and not owner:HasTag("lumine")
+        and inventoryitem and inventoryitem:IsGrandOwner(owner) then
+        actions[#actions + 1] = auto_repair_action
+    end
+end)
+
 GLOBAL.require("paimon/install").Install(GLOBAL, {
 	AddAction = AddAction,
 	AddStategraphActionHandler = AddStategraphActionHandler,
@@ -290,6 +341,39 @@ AddCharacterRecipe("lumine_dull_blade", {
     image = "lumine_dull_blade.tex",
 })
 
+for _, kit in ipairs(RepairData.KITS) do
+    local ingredients = {}
+    for _, spec in ipairs(kit.ingredients) do ingredients[#ingredients + 1] = Ingredient(spec[1], spec[2]) end
+    AddCharacterRecipe(kit.prefab, ingredients, TECH.NONE, {
+        builder_tag = "lumine",
+        atlas = "images/inventoryimages/lumine_travel_repair_kit.xml",
+        image = "lumine_travel_repair_kit.tex",
+    })
+end
+
+AddCharacterRecipe("lumine_travel_multitool", {
+    Ingredient("goldenaxe", 1),
+    Ingredient("goldenpickaxe", 1),
+    Ingredient("goldenshovel", 1),
+    Ingredient("marble", 1),
+    Ingredient("pigskin", 1),
+}, TECH.SCIENCE_TWO, {
+    builder_tag = "lumine",
+    atlas = "images/inventoryimages/lumine_travel_multitool.xml",
+    image = "lumine_travel_multitool.tex",
+}, {"TOOLS"})
+
+AddCharacterRecipe("lumine_travel_multitool_refined", {
+    Ingredient("lumine_travel_multitool", 1, "images/inventoryimages/lumine_travel_multitool.xml"),
+    Ingredient("multitool_axe_pickaxe", 1),
+    Ingredient("carpentry_blade_moonglass", 1),
+    Ingredient("nightmarefuel", 1),
+}, TECH.SCIENCE_TWO, {
+    builder_tag = "lumine",
+    atlas = "images/inventoryimages/lumine_travel_multitool.xml",
+    image = "lumine_travel_multitool.tex",
+}, {"TOOLS"})
+
 AddCharacterRecipe("lumine_journal", {
     Ingredient("papyrus", 1),
     Ingredient("featherpencil", 1),
@@ -297,6 +381,15 @@ AddCharacterRecipe("lumine_journal", {
     builder_tag = "lumine",
     atlas = "images/inventoryimages/lumine_journal.xml",
     image = "lumine_journal.tex",
+})
+
+AddCharacterRecipe("lumine_advisor_camp", {
+    Ingredient("boards", 2), Ingredient("cutstone", 1),
+}, TECH.SCIENCE_ONE, {
+    builder_tag = "lumine",
+    placer = "lumine_advisor_camp_placer",
+    min_spacing = 1.5,
+    image = "homesign.tex",
 })
 
 AddCharacterRecipe("lumine_relic_codex", {
@@ -387,7 +480,7 @@ for _, id in ipairs(StatueElements.order) do
         })
         local key = GLOBAL.string.upper(element.item)
         GLOBAL.STRINGS.NAMES[key] = element.name .. "元素力"
-        GLOBAL.STRINGS.RECIPE_DESC[key] = "供奉给无属性七天神像，使它永久固定为" .. element.name .. "元素。"
+        GLOBAL.STRINGS.RECIPE_DESC[key] = "用于无元素七天神像的" .. element.name .. "元素转化。"
     end
 end
 
@@ -665,10 +758,12 @@ AddClassPostConstruct("widgets/controls", function(controls)
     controls.lumine_keybind_button:SetNormalScale(.213)
     controls.lumine_keybind_button:SetFocusScale(.213)
     controls.lumine_keybind_button:SetPosition(195, 0)
-    controls.lumine_keybind_button:SetHoverText("设置按键")
+    controls.lumine_keybind_button:SetHoverText("按键与装备设置")
     controls.lumine_keybind_button:SetOnClick(function()
         GLOBAL.TheFrontEnd:PushScreen(require("screens/lumine_keybind_screen")(
-            skill_keys, CycleSkillKey))
+            skill_keys, CycleSkillKey, controls.owner, function(enabled)
+                SendModRPCToServer(GetModRPC("LUMINE_GEAR", "auto_repair"), enabled)
+            end))
     end)
     controls.lumine_element_hud.keybind_button = controls.lumine_keybind_button
     controls.lumine_element_hud:RestorePosition()
@@ -748,10 +843,12 @@ AddModRPCHandler("LUMINE_ARTIFACT", "focus", function(owner, id)
 end)
 AddPrefabPostInit("world", function(world)
     if not world.ismastersim then return end
+    world:AddComponent("lumineadvisorworld")
     world:ListenForEvent("entity_death", function(_, event)
         local victim = event ~= nil and event.inst or nil
         if victim == nil or not victim:IsValid() or victim:HasTag("player")
             or victim.components.health == nil or victim.components.combat == nil then return end
+        world.components.lumineadvisorworld:RecordBoss(victim.prefab)
         local boss = victim:HasTag("epic")
         if not boss and (not victim:HasTag("monster") or victim.components.health.maxhealth < 50) then return end
         local x,y,z = victim.Transform:GetWorldPosition()
@@ -770,13 +867,21 @@ AddPrefabPostInit("world", function(world)
     end)
 end)
 
-local function SendJournalSnapshot(owner, rpc_name)
+for _, prefab in ipairs({"atrium_gate", "charlie_boss_trial"}) do
+    AddPrefabPostInit(prefab, function(inst)
+        local world = GLOBAL.TheWorld
+        local advisor = world and world.ismastersim and world.components.lumineadvisorworld
+        if advisor then advisor:RegisterJourneySite(inst) end
+    end)
+end
+
+local function SendJournalSnapshot(owner, rpc_name, ...)
     local journey = owner.components.luminejourney
     if journey == nil or owner.userid == nil then return end
     local mask, insight, skills, elements, available, active, experienced, recording = journey:GetSnapshot()
     SendModRPCToClient(GetClientModRPC("LUMINE_JOURNAL", rpc_name), owner.userid,
         mask, insight, skills, elements, available, test_unlock_all and 1 or 0,
-        active, experienced, recording)
+        active, experienced, recording, ...)
 end
 AddPlayerPostInit(function(owner)
     if not GLOBAL.TheWorld.ismastersim or not owner:HasTag("lumine") then return end
@@ -784,6 +889,9 @@ AddPlayerPostInit(function(owner)
         SendJournalSnapshot(owner, "update")
     end)
     owner:ListenForEvent("lumine_insight_exchanged", function()
+        SendJournalSnapshot(owner, "update")
+    end)
+    owner:ListenForEvent("lumine_statue_converted", function()
         SendJournalSnapshot(owner, "update")
     end)
 end)
@@ -805,6 +913,18 @@ local function NearbyResonanceStatue(owner)
     if owner:GetDistanceSqToInst(statue) <= 4.5^2 then return statue end
 end
 
+local function StatueMaterialSnapshot(owner)
+    local inventory = owner.components.inventory
+    local counts = {}
+    for _, id in ipairs(StatueElements.order) do
+        for _, spec in ipairs(StatueElements[id].offering) do
+            local _, count = inventory:Has(spec[1], spec[2], false)
+            counts[#counts + 1] = math.min(count or 0, spec[2])
+        end
+    end
+    return table.concat(counts, ",")
+end
+
 local resonate_action = AddAction("LUMINE_RESONATE", "共鸣", function(act)
     local owner, statue = act.doer, act.target
     if owner == nil or not owner.userid or owner.userid == "" or statue == nil or not statue:IsValid()
@@ -813,17 +933,25 @@ local resonate_action = AddAction("LUMINE_RESONATE", "共鸣", function(act)
         return false
     end
     owner._lumine_resonance_statue = statue
-    owner._lumine_resonance_expires = GLOBAL.GetTime() + 30
+    owner._lumine_resonance_expires = GLOBAL.GetTime() + 60
     local journey = owner.components.luminejourney
     local active = owner._lumine_element_active:value()
+    local can_convert = not statue.fixed_element and not statue.pending_element
+        and (not statue.statue_owner or statue.statue_owner == owner.userid)
     SendModRPCToClient(GetClientModRPC("LUMINE_RESONANCE", "open"), owner.userid,
         statue._statue_element:value(), active, journey:GetElementMask(),
-        GLOBAL.TheWorld.components.luminestatueindex:Mask(owner.userid), CanTestStatueRefill(owner))
+        GLOBAL.TheWorld.components.luminestatueindex:Mask(owner.userid), CanTestStatueRefill(owner),
+        statue._statue_ritual_target:value(), can_convert == true, can_convert and StatueMaterialSnapshot(owner) or "")
     return true
 end)
 resonate_action.rmb = true
 resonate_action.priority = 8
 resonate_action.distance = 2.5
+resonate_action.strfn = function(act)
+    local target = act.target
+    return target and target._statue_element and target._statue_element:value() == 0 and "CONVERSION" or "GENERIC"
+end
+STRINGS.ACTIONS.LUMINE_RESONATE = {GENERIC = "共鸣", CONVERSION = "查看元素转化"}
 
 AddComponentAction("SCENE", "inspectable", function(inst, doer, actions, right)
     if right and inst:HasTag("lumine_seven_statue") and doer:HasTag("lumine")
@@ -834,43 +962,20 @@ end)
 AddStategraphActionHandler("wilson", GLOBAL.ActionHandler(resonate_action, "doshortaction"))
 AddStategraphActionHandler("wilson_client", GLOBAL.ActionHandler(resonate_action, "doshortaction"))
 
-local offer_action = AddAction("LUMINE_OFFER_ESSENCE", "供奉元素力", function(act)
-    local owner, statue, item = act.doer, act.target, act.invobject
-    if owner == nil or statue == nil or item == nil or not statue:IsValid()
-        or not statue:HasTag("lumine_seven_statue") or not owner:HasTag("lumine")
-        or owner:HasTag("playerghost") or owner.components.luminejourney == nil
-        or item.components.inventoryitem == nil
-        or item.components.inventoryitem:GetGrandOwner() ~= owner then return false end
-    local element = StatueElements.by_item[item.prefab]
-    if element == nil then return false end
-    local success, reason = statue:Offer(element, owner)
-    if not success then
-        if reason and owner.components.talker then owner.components.talker:Say(reason) end
-        return false
-    end
-    local stack = item.components.stackable
-    if stack and stack:IsStack() then stack:Get():Remove() else item:Remove() end
-    local switched = owner.components.luminejourney:Resonate(element)
-    if owner.components.talker ~= nil then
-        local name = StatueElements[element].name
-        owner.components.talker:Say("神像已固定为" .. name .. "元素。"
-            .. (switched and "共鸣已切换。" or "可在神像界面查看收集进度。"))
-    end
-    SendJournalSnapshot(owner, "update")
-    return true
-end)
-offer_action.rmb = true
-offer_action.priority = 9
-offer_action.distance = 2.5
-AddInventoryComponentAction("USEITEM", "inventoryitem", function(item, doer, target, actions, right)
-    if right and item:HasTag("lumine_element_essence")
-        and target:HasTag("lumine_seven_statue") and doer:HasTag("lumine")
-        and not doer:HasTag("playerghost") then
-        actions[#actions + 1] = offer_action
+AddModRPCHandler("LUMINE_RESONANCE", "convert", function(owner, element)
+    if not owner or not owner.userid or not StatueElements.Get(element) then return end
+    local statue = NearbyResonanceStatue(owner)
+    local success, reason
+    if statue then success, reason = statue:Convert(element, owner) end
+    if success then
+        owner._lumine_resonance_statue, owner._lumine_resonance_expires = nil, nil
+        if owner.components.talker then owner.components.talker:Say("材料已提交，正在灌注" .. StatueElements[element].name .. "元素。") end
+        SendModRPCToClient(GetClientModRPC("LUMINE_RESONANCE", "close"), owner.userid)
+    else
+        SendModRPCToClient(GetClientModRPC("LUMINE_RESONANCE", "conversion_status"), owner.userid,
+            reason or "请靠近神像并重新交互。", statue and StatueMaterialSnapshot(owner) or "")
     end
 end)
-AddStategraphActionHandler("wilson", GLOBAL.ActionHandler(offer_action, "doshortaction"))
-AddStategraphActionHandler("wilson_client", GLOBAL.ActionHandler(offer_action, "doshortaction"))
 
 AddModRPCHandler("LUMINE_RESONANCE", "choose", function(owner, element)
     if type(element) ~= "string" then return end
@@ -926,7 +1031,8 @@ AddInventoryComponentAction("INVENTORY", "inventoryitem", function(item, doer, a
     end
 end)
 
-AddClientModRPCHandler("LUMINE_RESONANCE", "open", function(fixed, active, allowed, collection, can_refill)
+AddClientModRPCHandler("LUMINE_RESONANCE", "open", function(fixed, active, allowed, collection, can_refill,
+    ritual_target, can_convert, materials)
     local owner = GLOBAL.ThePlayer
     if owner == nil or not owner:IsValid() or owner.HUD == nil then return end
     if owner._lumine_resonance_screen ~= nil then owner._lumine_resonance_screen:Close() end
@@ -936,7 +1042,14 @@ AddClientModRPCHandler("LUMINE_RESONANCE", "open", function(fixed, active, allow
         function() SendModRPCToServer(GetModRPC("LUMINE_JOURNAL", "request_open"), "element") end,
         can_refill and function()
             SendModRPCToServer(GetModRPC("LUMINE_RESONANCE", "test_refill"))
-        end or nil))
+        end or nil, ritual_target, can_convert, materials,
+        function(element) SendModRPCToServer(GetModRPC("LUMINE_RESONANCE", "convert"), element) end))
+end)
+
+AddClientModRPCHandler("LUMINE_RESONANCE", "conversion_status", function(reason, materials)
+    local owner = GLOBAL.ThePlayer
+    local screen = owner and owner._lumine_resonance_screen
+    if screen then screen:SetConversionStatus(reason, materials) end
 end)
 
 AddClientModRPCHandler("LUMINE_RESONANCE", "close", function()
@@ -994,6 +1107,31 @@ AddClientModRPCHandler("LUMINE_JOURNAL", "open", function(mask, insight, _, _, a
     OpenTravelScreen(owner, mask, insight, available, test_enabled, experienced, recording)
 end)
 
+AddClientModRPCHandler("LUMINE_JOURNAL", "advisor_open", function(mask, insight, _, _, available, test_enabled, _, experienced, recording, guide, guide_kind)
+    local owner = GLOBAL.ThePlayer
+    if not owner or not owner:IsValid() or not owner.HUD or not owner._lumine_advisor_screen then return end
+    OpenTravelScreen(owner, mask, insight, available, test_enabled, experienced, recording)
+    local journal = owner._lumine_journal_screen
+    if guide_kind == "boss" then journal:OpenGuide("boss", guide)
+    elseif guide_kind == "lunar" or guide_kind == "shadow" then
+        local index = GLOBAL.require("journey/expedition_index")
+        journal:OpenGuide(guide_kind, nil, index.RouteStep(guide_kind, guide))
+    elseif guide == "lunar" then journal:OpenGuide("lunar")
+    else journal:NavigateToChapter(guide) end
+end)
+
+GLOBAL.require("paimon/advisor").Install(GLOBAL, {
+    AddPlayerPostInit = AddPlayerPostInit, AddModRPCHandler = AddModRPCHandler,
+    AddClientModRPCHandler = AddClientModRPCHandler, GetModRPC = GetModRPC, GetClientModRPC = GetClientModRPC,
+    SendModRPCToClient = SendModRPCToClient, SendModRPCToServer = SendModRPCToServer,
+}, {
+    bridge_enabled = GetModConfigData("paimon_local_search") == true,
+    ai_planner = true,
+    open_guide = function(owner, guide, guide_kind)
+        SendJournalSnapshot(owner, "advisor_open", guide, guide_kind or "")
+    end,
+})
+
 AddClientModRPCHandler("LUMINE_JOURNAL", "open_element", function(mask, insight, skills, elements, available, test_enabled, active)
     local owner = GLOBAL.ThePlayer
     if owner == nil or not owner:IsValid() or not owner.HUD then return end
@@ -1011,7 +1149,16 @@ AddClientModRPCHandler("LUMINE_JOURNAL", "update", function(mask, insight, _, el
 end)
 
 STRINGS.NAMES.LUMINE_DULL_BLADE = "无锋剑"
+for _, kit in ipairs(RepairData.KITS) do
+    local key = string.upper(kit.prefab)
+    STRINGS.NAMES[key] = "旅装修补套件 " .. kit.rank
+    STRINGS.RECIPE_DESC[key] = "修复一件 " .. kit.rank .. " 阶旅行武器或护甲的全部耐久。"
+    STRINGS.CHARACTERS.GENERIC.DESCRIBE[key] = "用来修补 " .. kit.rank .. " 阶旅行装备。"
+end
 STRINGS.NAMES.LUMINE_JOURNAL = "旅行手册"
+STRINGS.NAMES.LUMINE_ADVISOR_CAMP = "旅途营地标记"
+STRINGS.RECIPE_DESC.LUMINE_ADVISOR_CAMP = "统计附近地面与公共储物箱中的材料。新标记接替旧营地。"
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.LUMINE_ADVISOR_CAMP = "营地的东西，派蒙能从这里查。"
 STRINGS.NAMES.LUMINE_RELIC_CODEX = "星辉圣匣"
 STRINGS.RECIPE_DESC.LUMINE_RELIC_CODEX = "随身携带即可收录与查看，装备到莹的专属格后生效。"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.LUMINE_RELIC_CODEX = "匣盖刻着五种圣遗物的纹样。"
@@ -1029,15 +1176,21 @@ STRINGS.CHARACTERS.GENERIC.DESCRIBE.LUMINE_ELEMENT_PARTICLE = "一缕尚未显�
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.LUMINE_ELEMENT_ORB = "凝聚成形的纯净元素能量。"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.LUMINE_WIND_ORB = "风的力量在球心轻轻旋转。"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.LUMINE_GEO_ORB = "稳定的岩元素能量凝结成球。"
-STRINGS.RECIPE_DESC.LUMINE_WIND_ESSENCE = "羽毛、蝶翼与蛛丝中的轻盈气息。供奉给七天神像。"
+STRINGS.RECIPE_DESC.LUMINE_WIND_ESSENCE = "羽毛、蝶翼与蛛丝中的轻盈气息。用于神像的风元素转化。"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.LUMINE_WIND_ESSENCE = "它似乎在随风呼吸。"
 STRINGS.NAMES.LUMINE_GEO_ESSENCE = "岩元素力"
-STRINGS.RECIPE_DESC.LUMINE_GEO_ESSENCE = "硝石与石砖中的稳固气息。供奉给七天神像。"
+STRINGS.RECIPE_DESC.LUMINE_GEO_ESSENCE = "硝石与石砖中的稳固气息。用于神像的岩元素转化。"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.LUMINE_GEO_ESSENCE = "握在手中，很有分量。"
 STRINGS.RECIPE_DESC.LUMINE_JOURNAL = "记录莹在饥荒世界中的见闻。"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.LUMINE_JOURNAL = "右键打开，看看走过的路。"
 STRINGS.RECIPE_DESC.LUMINE_DULL_BLADE = "开局自带；遗失后可用树枝与燧石重铸。"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.LUMINE_DULL_BLADE = "朴素，却很趁手。"
+STRINGS.NAMES.LUMINE_TRAVEL_MULTITOOL = "旅人折叠工具"
+STRINGS.RECIPE_DESC.LUMINE_TRAVEL_MULTITOOL = "组合三件金制工具，获得 200 点共用耐久。"
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.LUMINE_TRAVEL_MULTITOOL = "出发吧，背包里又腾出了两个位置。"
+STRINGS.NAMES.LUMINE_TRAVEL_MULTITOOL_REFINED = "精制旅人折叠工具"
+STRINGS.RECIPE_DESC.LUMINE_TRAVEL_MULTITOOL_REFINED = "把旧工具放进背包，用多用斧镐与月光玻璃锯片升级。工作效率媲美玻璃斧。"
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.LUMINE_TRAVEL_MULTITOOL_REFINED = "月光玻璃打磨过的刃口，干起活来更利索了。"
 STRINGS.NAMES.ALCHEMY_TABLE = "合成台"
 STRINGS.RECIPE_DESC.ALCHEMY_TABLE = "将原版装备合成旅行的见闻。"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.ALCHEMY_TABLE = "炼金刻线正在微微发光。"

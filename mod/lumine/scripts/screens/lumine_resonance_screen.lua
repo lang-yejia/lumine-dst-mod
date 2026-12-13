@@ -113,20 +113,63 @@ local function RenderFixed(root, id, active, allowed, choose)
     end
 end
 
-local function RenderUnfixed(root)
+local function RenderUnfixed(screen, root, pending, can_convert, materials, onconvert)
     Style.Image(root, Style.paper, "scrap2_wide.tex", 0, 76, 712, 198):SetTint(.96, .90, .78, 1)
     Art(root, "images/inventoryimages/" .. STATUE .. ".xml", STATUE .. ".tex", -252, 79, 142)
     Fill(root, -166, 75, 2, 152, Style.rule)
 
-    Paragraph(root, 30, "尚未供奉的神像", -135, 152, 465, 42)
-    Paragraph(root, 17, "建造者可从物品栏拿起一种元素力，再右键神像供奉。", -135, 105, 466, 38)
-    Paragraph(root, 16, "供奉后永久固定，并计入建造者的个人收藏。", -135, 72, 466, 33, Style.muted)
-    for index, id in ipairs(Elements.order) do
-        local x = -111 + (index - 1) * 65
-        local icon = EssenceArt(root, id, x, 26, 38)
-        Hover(icon, Elements[id].name .. "元素力", root)
-        Label(root, 14, Elements[id].name, x, -3, Style.muted)
+    Paragraph(root, 30, pending and ("正在灌注" .. Elements[pending].name .. "元素") or "无元素神像", -135, 152, 465, 42)
+    if pending or not can_convert then
+        Paragraph(root, 18, pending and "材料已提交。神像将在演出结束时觉醒。"
+            or "只有建造者可以为这座神像提交转化材料。", -135, 101, 466, 46, Style.muted)
+        return
     end
+
+    Paragraph(root, 16, "提交随身材料后永久固定，首次收录该元素可提高属性上限。", -135, 114, 465, 34, Style.muted)
+    local selected = Elements.order[1]
+    local tabs = {}
+    local requirements = Paragraph(root, 16, "", -135, 49, 459, 27)
+    local status = Paragraph(root, 14, "", -135, 13, 337, 28, Style.muted)
+    local confirm = Style.Button(root, "提交并转化", 269, 5, 145, function() onconvert(selected) end, 37, false, "primary")
+    confirm:SetFocusChangeDir(MOVE_DOWN, root.closebutton)
+    root.resonatebutton = confirm
+
+    local counts = {}
+    local function Refresh(reason, snapshot)
+        if snapshot and snapshot ~= "" then
+            counts = {}
+            for value in snapshot:gmatch("%d+") do counts[#counts + 1] = tonumber(value) end
+        end
+        local element = Elements[selected]
+        local ready, labels = true, {}
+        for index, spec in ipairs(element.offering) do
+            local have = counts[(element.wire - 1) * #element.offering + index] or 0
+            labels[#labels + 1] = ("%s %d/%d"):format(Elements.MaterialName(spec[1]), have, spec[2])
+            ready = ready and have >= spec[2]
+        end
+        requirements:SetString(table.concat(labels, "  ·  "))
+        status:SetString(reason or (ready and "材料齐备" or "随身材料不足"))
+        if ready then confirm:Enable() else confirm:Disable() end
+    end
+    screen.refresh_conversion = Refresh
+    for index, id in ipairs(Elements.order) do
+        tabs[id] = Style.Button(root, Elements[id].name, -105 + (index - 1) * 66, 66, 60, function()
+            tabs[selected]:Unselect()
+            selected = id
+            tabs[id]:Select()
+            confirm:SetFocusChangeDir(MOVE_UP, tabs[id])
+            Refresh()
+        end, 34, id == selected, "tab")
+        tabs[id]:SetFocusChangeDir(MOVE_DOWN, confirm)
+        local previous = tabs[Elements.order[index - 1]]
+        if previous then
+            tabs[id]:SetFocusChangeDir(MOVE_LEFT, previous)
+            previous:SetFocusChangeDir(MOVE_RIGHT, tabs[id])
+        end
+    end
+    confirm:SetFocusChangeDir(MOVE_UP, tabs[selected])
+    screen.default_focus = tabs[selected]
+    Refresh(nil, materials)
 end
 
 local function RenderCollection(root, fixed, mask)
@@ -165,7 +208,8 @@ local function RenderCollection(root, fixed, mask)
     end
 end
 
-local ResonanceScreen = Class(Screen, function(self, owner, fixed, active, allowed, collection, onchoose, onview, onrefill)
+local ResonanceScreen = Class(Screen, function(self, owner, fixed, active, allowed, collection, onchoose, onview, onrefill,
+    ritual_target, can_convert, materials, onconvert)
     Screen._ctor(self, "LumineResonanceScreen")
     self.owner = owner
     self.is_popup = true
@@ -223,13 +267,17 @@ local ResonanceScreen = Class(Screen, function(self, owner, fixed, active, allow
     self.default_focus = self.closebutton
     root.closebutton = self.closebutton
     if fixed_id then RenderFixed(root, fixed_id, active_id, allowed or 0, onchoose)
-    else RenderUnfixed(root) end
+    else RenderUnfixed(self, root, Elements.by_wire[ritual_target], can_convert, materials, onconvert) end
     if root.resonatebutton then
         self.closebutton:SetFocusChangeDir(MOVE_UP, root.resonatebutton)
     end
     RenderCollection(root, fixed_id, collection or 0)
     owner._lumine_resonance_screen = self
 end)
+
+function ResonanceScreen:SetConversionStatus(reason, materials)
+    if self.refresh_conversion then self.refresh_conversion(reason, materials) end
+end
 
 function ResonanceScreen:OnUpdate()
     if not self.refill or not self.owner:IsValid() or not self.owner._lumine_energy then return end

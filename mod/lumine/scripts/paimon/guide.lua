@@ -194,6 +194,26 @@ function M.Point(pet,target)
     end
 end
 
+function M.AdvisorLocation(owner, group_id, discovered)
+    local x, y, z = owner.Transform:GetWorldPosition()
+    local nearest, closest, arrived
+    for _, target in ipairs(TheSim:FindEntities(x, y, z, C.GUIDE_RADIUS, {TAG}, {"INLIMBO", "FX", "NOCLICK"})) do
+        local group = Data.prefabs[target.prefab]
+        if group and group.id == group_id and not group.mobile and target:IsValid() and target.entity:IsVisible() then
+            local key, distance = Key(target, group), owner:GetDistanceSqToInst(target)
+            -- A passive Paimon hint does not confirm that the player visited the landmark.
+            if distance <= 25 then
+                discovered[key] = true
+                arrived = true
+            end
+            if discovered[key] and (not closest or distance < closest) then
+                nearest, closest = target, distance
+            end
+        end
+    end
+    return nearest, arrived == true
+end
+
 function M.OnSave(pet)
     local record = Record(pet)
     return record and record.seen or pet.guide_seen

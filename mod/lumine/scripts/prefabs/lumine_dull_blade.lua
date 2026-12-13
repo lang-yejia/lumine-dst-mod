@@ -1,4 +1,5 @@
 local swords = require("lumine_gear_stats").swords
+local Durability = require("lumine_gear_durability")
 
 local AddUpgradeTarget = require("lumine_upgrade")
 
@@ -43,6 +44,7 @@ local function MakeSword(data)
         inst.AnimState:PlayAnimation("idle")
         inst:AddTag("weapon")
         inst:AddTag("lumine_sword")
+        inst:AddTag("show_broken_ui")
         MakeInventoryFloatable(inst, "small", 0.1, 0.7)
         inst.entity:SetPristine()
         if not TheWorld.ismastersim then
@@ -66,12 +68,12 @@ local function MakeSword(data)
         inst:AddComponent("finiteuses")
         inst.components.finiteuses:SetMaxUses(data.uses)
         inst.components.finiteuses:SetUses(data.uses)
-        inst.components.finiteuses:SetOnFinished(inst.Remove)
         inst:AddComponent("equippable")
         inst.components.equippable.equipslot = EQUIPSLOTS.HANDS
         if data.speed ~= nil then inst.components.equippable.walkspeedmult = data.speed end
         inst.components.equippable:SetOnEquip(OnEquip)
         inst.components.equippable:SetOnUnequip(OnUnequip)
+        Durability.Install(inst, name)
         AddUpgradeTarget(inst, name)
         return inst
     end

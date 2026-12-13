@@ -19,7 +19,10 @@ function M.Pillars(caster, x, z)
         local angle = index * TWOPI / 3
         local fx = SpawnPrefab("deerclops_icespike_fx")
         if fx then
-            fx.Transform:SetPosition(x + .65 * math.cos(angle), 0, z + .65 * math.sin(angle))
+            fx.Transform:SetPosition(x + Rules.infusion.pillar_spread * math.cos(angle), 0,
+                z + Rules.infusion.pillar_spread * math.sin(angle))
+            local scale = Rules.infusion.pillar_scale
+            fx.Transform:SetScale(scale, scale, scale)
             fx:RestartFX(index == 1, index)
             caster:TrackFX(fx)
         end
@@ -31,12 +34,11 @@ end
 function M.Impact(caster, projectile, point)
     projectile:Remove()
     if not caster:CanUse() then return end
-    local impact = SpawnPrefab("lumine_cryo_impact")
+    local impact = SpawnPrefab("lumine_cryo_meteor_impact")
     if impact then
         impact.Transform:SetPosition(point.x, 0, point.z)
         caster:TrackFX(impact)
     end
-    caster.inst.SoundEmitter:PlaySound("dontstarve/common/break_iceblock")
     M.Area(caster, point.x, point.z, Rules.meteor.radius, Rules.meteor.damage, Rules.meteor.freeze)
     if not caster:CanUse() then return end
     caster:EndField()
@@ -60,16 +62,19 @@ end
 function M.Launch(caster, projectile, point)
     local x, y, z = caster.inst.Transform:GetWorldPosition()
     local distance = math.sqrt((point.x - x)^2 + (point.z - z)^2)
-    local duration = math.max(.35, distance / 18)
+    local duration = math.max(.35, distance / Rules.meteor.speed)
     local elapsed = 0
-    projectile.Transform:SetPosition(x, y + 1.7, z)
-    projectile.Transform:SetRotation(caster.inst.Transform:GetRotation())
+    local launch_y = y + Rules.meteor.launch_height
+    projectile.Transform:SetPosition(x, launch_y, z)
+    projectile:ForceFacePoint(point.x, 0, point.z)
+    caster.inst.SoundEmitter:PlaySound("rifts3/mutated_deerclops/ice_throw_f47")
     projectile:DoPeriodicTask(FRAMES, function()
         if not caster:CanUse() then projectile:Remove() return end
         elapsed = elapsed + FRAMES
         local t = math.min(1, elapsed / duration)
         projectile.Transform:SetPosition(x + (point.x - x) * t,
-            (y + 1.7) * (1 - t) + 2 * math.sin(t * PI), z + (point.z - z) * t)
+            launch_y * (1 - t) + Rules.meteor.arc_height * math.sin(t * PI),
+            z + (point.z - z) * t)
         if t >= 1 then M.Impact(caster, projectile, point) end
     end)
 end

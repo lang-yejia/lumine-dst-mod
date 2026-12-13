@@ -14,10 +14,19 @@ local Cryo = Class(function(self, inst)
     self.used_projectiles = setmetatable({}, {__mode = "k"})
     self.shield_ready, self.infusion_ready, self.meteor_ready, self.field_until = 0, 0, 0, 0
     self.charges = 0
+    self.combat_until = 0
     self.listeners = {
         lumine_element_resonated = function() self:Refresh() end,
         ms_respawnedfromghost = function() self:Refresh() end,
-        onhitother = function(_, data) Combat.OnHit(self, data) end,
+        onhitother = function(_, data)
+            if data and (data.damageresolved or 0) > 0 then self:MarkCombat(data.target) end
+            Combat.OnHit(self, data)
+        end,
+        attacked = function(_, data)
+            if data and (data.damageresolved or 0) > 0 then self:MarkCombat(data.attacker) end
+        end,
+        blocked = function(_, data) if data then self:MarkCombat(data.attacker) end end,
+        newcombattarget = function(_, data) if data then self:MarkCombat(data.target) end end,
         unequip = function(_, data)
             if data and data.item == self.weapon then self:EndInfusion() end
         end,
@@ -39,7 +48,8 @@ function Cryo:CanUse()
 end
 
 function Cryo:IsModWeapon(weapon)
-    return weapon and weapon:IsValid() and Weapons[weapon.prefab] == true and weapon.components.weapon ~= nil
+    return weapon and weapon:IsValid() and not weapon:HasTag("broken")
+        and Weapons[weapon.prefab] == true and weapon.components.weapon ~= nil
 end
 
 function Cryo:Track(effect)
@@ -62,10 +72,32 @@ function Cryo:Publish()
     inst._lumine_cryo_meteor_ready:set(self.meteor_ready)
 end
 
-function Cryo:RemoveShield()
-    self.shield = false
+function Cryo:RemoveShieldFX()
     if self.shield_fx and self.shield_fx:IsValid() then self.shield_fx:Remove() end
     self.shield_fx = nil
+end
+
+function Cryo:RemoveShield()
+    self.shield = false
+    self:RemoveShieldFX()
+end
+
+function Cryo:MarkCombat(target)
+    if not self:CanUse() or not Targets.IsHitTarget(self.inst, target) then return end
+    self.combat_until = GetTime() + Rules.shield.combat_linger
+    self:RefreshShieldFX()
+end
+
+function Cryo:RefreshShieldFX()
+    if not self.shield or GetTime() >= self.combat_until then
+        self:RemoveShieldFX()
+    elseif not self.shield_fx or not self.shield_fx:IsValid() then
+        local fx = SpawnPrefab("lumine_cryo_shield_fx")
+        if fx then
+            self.inst:AddChild(fx)
+            self.shield_fx = fx
+        end
+    end
 end
 
 function Cryo:Refresh()
@@ -75,22 +107,14 @@ function Cryo:Refresh()
         return
     end
     if not self.shield and GetTime() >= self.shield_ready then
-        local fx = SpawnPrefab("forcefieldfx")
-        if fx then
-            self.inst:AddChild(fx)
-            fx.AnimState:SetMultColour(.42, .76, 1, .72)
-            fx.Light:SetColour(.45, .75, 1)
-            self.shield_fx, self.shield = fx, true
-            for index = 1, 3 do
-                local crystal = SpawnPrefab("lumine_cryo_shield_crystal")
-                if crystal then
-                    fx:AddChild(crystal)
-                    local angle = index * TWOPI / 3
-                    crystal.Transform:SetPosition(.48 * math.cos(angle), .8, .48 * math.sin(angle))
-                end
-            end
-        end
+        -- Readiness is gameplay state; an idle player does not need a visible bubble.
+        self.shield = true
     end
+    local target = self.inst.components.combat.target
+    if Targets.IsHitTarget(self.inst, target) and not target.components.health:IsDead() then
+        self.combat_until = GetTime() + Rules.shield.combat_linger
+    end
+    self:RefreshShieldFX()
     if self.weapon and (not self.weapon:IsValid()
         or self.inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) ~= self.weapon) then
         self:EndInfusion()
@@ -217,6 +241,7 @@ function Cryo:EndField()
 end
 
 function Cryo:Clear()
+    self.combat_until = 0
     self:RemoveShield()
     self:EndInfusion()
     self:EndField()
