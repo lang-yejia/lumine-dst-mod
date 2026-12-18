@@ -33,7 +33,7 @@ def build_input(start, plan, evidence, cards, config):
         return None
     for read, part in zip(reads, parts):
         tool = read["tool"]
-        target = read.get("target", "routes")
+        target = read.get("target", "tracking" if tool == "tracking" else "routes")
         if tool == "guide" and target in ROUTES:
             target = "query_" + target
         if (part["goal"] != target
@@ -51,6 +51,8 @@ def build_input(start, plan, evidence, cards, config):
                 or not string(card["text"], config["max_card_bytes"])):
             return None
         part = card["part"]
+        if part and reads[part - 1]["tool"] == "tracking" and card["kind"] != "live":
+            return None
         if part == 0 and ("rank" not in plan or card["kind"] != "progress"):
             return None
         entry = {"id": number, **card}

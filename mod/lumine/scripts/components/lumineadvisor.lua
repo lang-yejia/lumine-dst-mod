@@ -52,6 +52,10 @@ function Advisor:StartSession()
 end
 
 function Advisor:EndSession()
+    if self.agent_job then self.agent_job.close() end
+    self.agent_sources, self.agent_confirmation = nil, nil
+    self.handbook = nil
+    self.preparation = nil
     if self.bridge then self.bridge:Reset() end
     self.session, self.context, self.preview_goal = nil, nil, nil
     self.preview_declared = {}
@@ -155,6 +159,8 @@ function Advisor:Declarations(id)
 end
 
 function Advisor:SetContext(id)
+    if self.context ~= id then self.handbook = nil end
+    if self.context ~= id then self.preparation = nil end
     if self.bridge and self.context ~= id then self.bridge:Cancel() end
     if self.context ~= id then self.query_source, self.query_sources = nil, nil end
     if self.preview_goal ~= id then self.preview_goal, self.preview_declared = id, {} end
@@ -480,6 +486,8 @@ function Advisor:Tick()
     if self.session and self.publish then
         local view = self:View(self.context)
         self.publish("view", view)
+        if self.preparation then self.preparation.tick() end
+        if self.agent_job then self.agent_job.tick() end
         if self.bridge then self.bridge:Tick() end
     elseif self.goal and not self.pause then
         if Journey.GOALS[self.goal] then
@@ -499,6 +507,7 @@ end
 
 function Advisor:OnSave()
     return {version = Rules.VERSION, goal = self.goal, pause = self.pause, quiet = self.quiet,
+        agent_memory = self.agent_memory,
         completed = self.completed, discovered = self.discovered, declared = self.declared,
         camp_shard = self.camp_shard, camp_history = self.camp_history, lunar_rift_observation = self.lunar_rift_observation,
         journey = {version = Journey.VERSION, checkpoints = self.checkpoints, dismissed = self.dismissed}}
@@ -506,6 +515,7 @@ end
 
 function Advisor:OnLoad(data)
     if type(data) ~= "table" or (data.version ~= 1 and data.version ~= 2 and data.version ~= Rules.VERSION) then return end
+    self.agent_memory = data.agent_memory and require("paimon/integrated").Load(data.agent_memory) or nil
     self.journey_cache = nil
     self.goal = Rules.GOALS[data.goal] and data.goal or nil
     self.pause, self.quiet = data.pause == true, data.quiet == true

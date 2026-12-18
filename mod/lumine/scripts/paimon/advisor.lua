@@ -5,6 +5,8 @@ local Bridge = require("paimon/bridge")
 local Contract = require("paimon/bridge_contract")
 local Query = require("paimon/advisor_query")
 local BossWorld = require("paimon/boss_world")
+local Preparation = require("paimon/preparation")
+local Handbook = require("paimon/handbook")
 local GuideIndex = require("journey/expedition_index")
 local json = require("json")
 
@@ -40,6 +42,7 @@ end
 function M.Install(G, hooks, options)
     local update = hooks.GetClientModRPC
     local function Send(owner, state, kind, value)
+        if kind == "answer" or kind == "bridge" then value.request_seq = state.question_seq end
         hooks.SendModRPCToClient(update(NS, "update"), owner.userid, state.session, kind, json.encode(value))
     end
 
@@ -112,7 +115,7 @@ function M.Install(G, hooks, options)
         end
     end)
 
-    hooks.AddModRPCHandler(NS, "interact", function(owner, action, session, argument, amount, revision)
+    hooks.AddModRPCHandler(NS, "interact", function(owner, action, session, argument, amount, revision, request_seq)
         if not PlayerOK(owner) then return end
         local state = owner.components.lumineadvisor
         if not state then return end
@@ -129,19 +132,90 @@ function M.Install(G, hooks, options)
         if G.GetTime() < (state.next_interact or 0) then return end
         state.next_interact = G.GetTime() + .20
 
-        if action == "ask" or action == "analyze" then
+        if action == "agent_memory" then
+            if not options.ai_planner or not BridgeAllowed(owner) or state.agent_job then return end
+            local result = require("paimon/integrated").Memory(state, argument, amount, G.GetTime)
+            Send(owner, state, "agent_memory", result)
+            return
+        end
+        if action == "agent" or action == "ask" or action == "analyze" or action == "handbook"
+            or action == "prepare" or action == "preview" then
+            if state.agent_job then state.agent_job.close() end
+            state.agent_sources, state.agent_confirmation = nil, nil
+        end
+
+        if action == "prepare" or action == "prepare_confirm" then
+            if not options.ai_planner or not BridgeAllowed(owner) or state.context ~= Preparation.goal then return end
+            if action == "prepare_confirm" then
+                if not state.preparation or not state.preparation.confirm(argument) then
+                    Send(owner, state, "notice", {text = "这条准备计划已失效，请重新制定。"})
+                end
+                return
+            end
+            if argument ~= Preparation.target then return end
+            state.handbook = nil
+            if not state.bridge then BindBridge(owner, state) end
+            state.bridge:Cancel()
+            state.bridge:ClearAIContext()
+            state.query_source, state.query_sources = nil, nil
+            state.question_seq = type(request_seq) == "number" and request_seq > 0 and request_seq or nil
+            Preparation.Start(state, {
+                clock = G.GetTime,
+                allowed = function() return PlayerOK(owner) and BridgeAllowed(owner) end,
+                publish = function(data) Send(owner, state, "bridge", data) end,
+                query = function(body, callback)
+                    G.TheSim:QueryServer(BRIDGE_URL .. "v4/prepare", callback, "POST", body)
+                end,
+            })
+            return
+        end
+        if action == "ask" or action == "analyze" or action == "handbook" or action == "agent" then
             if type(argument) ~= "string" or #argument > MAX_QUESTION or not argument:find("%S")
                 or argument:find("[%z\1-\8\11\12\14-\31]") then return end
+            state.preparation, state.handbook = nil, nil
+            state.question_seq = options.ai_planner and type(request_seq) == "number" and request_seq > 0
+                and request_seq or nil
             local analysis = action == "analyze"
             local shard = Camp.Shard()
+            if action == "agent" then
+                if not options.ai_planner or not BridgeAllowed(owner) then return end
+                if not state.bridge then BindBridge(owner, state) end
+                state.bridge:Cancel()
+                state.bridge:ClearAIContext()
+                state.query_source, state.query_sources = nil, nil
+                require("paimon/integrated").Start(state, argument, {
+                    clock = G.GetTime,
+                    allowed = function() return PlayerOK(owner) and BridgeAllowed(owner) end,
+                    publish = function(data) Send(owner, state, "bridge", data) end,
+                    query = function(body, callback)
+                        G.TheSim:QueryServer(BRIDGE_URL .. "v6/agent", callback, "POST", body)
+                    end,
+                })
+                return
+            end
+            if action == "handbook" then
+                if not options.ai_planner or not BridgeAllowed(owner) then return end
+                if state.bridge then state.bridge:Cancel(); state.bridge:ClearAIContext() end
+                state.query_source, state.query_sources = nil, nil
+                Handbook.Start(state, argument, {
+                    clock = G.GetTime,
+                    allowed = function() return PlayerOK(owner) and BridgeAllowed(owner) end,
+                    publish = function(data) Send(owner, state, "bridge", data) end,
+                    query = function(body, callback)
+                        G.TheSim:QueryServer(BRIDGE_URL .. "v5/handbook", callback, "POST", body)
+                    end,
+                })
+                return
+            end
             if analysis and options.ai_planner then
                 state.query_source, state.query_sources = nil, nil
                 local view = state.question_view
                 if not view or view.id ~= state.context then view = state:View(state.context) end
                 Revision(state, view)
                 local available = BridgeAllowed(owner)
-                Send(owner, state, "answer", {view = view, text = available and "派蒙正在分析问题。"
-                    or "AI 分析暂不可用，可使用离线问答。"})
+                Send(owner, state, "answer", {view = view,
+                    answer_status = available and "planning" or "unavailable",
+                    text = available and "派蒙正在分析问题。" or "AI 分析暂不可用，可使用离线问答。"})
                 if available then
                     if not state.bridge then BindBridge(owner, state) end
                     state.bridge:Start({load = state.bridge_load, shard = shard, window = state.serial},
@@ -311,9 +385,9 @@ function M.Install(G, hooks, options)
         end
     end)
 
-    M.Request = function(action, session, argument, amount, revision)
+    M.Request = function(action, session, argument, amount, revision, request_seq)
         hooks.SendModRPCToServer(hooks.GetModRPC(NS, "interact"),
-            action, session or "", argument or "", amount or 0, revision or 0)
+            action, session or "", argument or "", amount or 0, revision or 0, request_seq or 0)
     end
 end
 

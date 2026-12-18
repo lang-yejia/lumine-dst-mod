@@ -634,6 +634,12 @@ local function RecipeFacts(recipe)
 end
 
 local function AnswerOne(query, evidence, focus)
+    if query.intent == "tracking" then
+        local goal = Rules.GOALS[evidence.tracked]
+        if not goal then return {text = "存档里没有已设定的追踪目标。"} end
+        return {text = "存档里的追踪目标是「" .. goal.tab .. "」"
+            .. (evidence.paused and "，当前已暂停。" or "，正在追踪。")}
+    end
     if query.intent == "compare" then
         local primary, secondary, complete = Rules.CompareRouteFacts(evidence.routes, query.focused)
         if complete then return {text = "两条主线均已结算。", guide = true} end
@@ -772,7 +778,9 @@ function Q.AnswerCards(query, evidence)
         local item = observed.item
         local progress = observed.progress
         local answer = AnswerOne(part, observed)
-        if spec and spec.kind == "guide" then
+        if part.intent == "tracking" then
+            Add(index, "live", answer.text, true)
+        elseif spec and spec.kind == "guide" then
             local static = ({where = spec.where, fight = spec.fight, prep = spec.prepare})[part.action] or spec.text
             if not (exclude.guide or exclude.mechanism and part.action == "guide") then
                 Add(index, "handbook", spec.name .. "：" .. static, true)

@@ -451,6 +451,13 @@ class Bridge:
             target, intent = part["goal"], part["intent"]
             if target == "routes" and intent == "compare" and part.keys() == {"goal", "intent", "routes"}:
                 validate_routes({"routes": part["routes"]})
+            elif target == "tracking" and intent == "tracking":
+                if (not part.keys() <= {"goal", "intent", "tracked", "paused"}
+                        or type(part.get("paused")) is not bool
+                        or ("tracked" not in part and part["paused"])
+                        or ("tracked" in part and (not isinstance(part["tracked"], str)
+                            or part["tracked"] not in self.knowledge.tracking_goals))):
+                    raise BridgeError("invalid_tracking")
             elif target in ROUTES and intent in ("progress", "materials"):
                 facts = {key: value for key, value in part.items() if key not in ("intent", "reference")}
                 validate_result("preconditions", facts, target)

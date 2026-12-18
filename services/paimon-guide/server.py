@@ -6,10 +6,21 @@ import argparse
 from contextlib import ExitStack
 import json
 import os
+from pathlib import Path
+import site
+import sys
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
+
+if __name__ == "__main__":
+    here = Path(__file__).resolve().parent
+    sys.path.insert(0, str(here))
+    for name in ("paimon-mcp", "paimon-chatgpt"):
+        site.addsitedir(str(here.parents[1] / ".tools" / name))
+    for name in ("LANGSMITH_TRACING", "LANGCHAIN_TRACING_V2", "LANGCHAIN_TRACING"):
+        os.environ[name] = "false"
 
 from bridge import Bridge, BridgeError, MAX_BYTES
 from agent import Agent
@@ -149,7 +160,7 @@ def StrictObject(pairs):
     return result
 
 
-def Handler(service, bridge=None, agent=None, mode=None):
+def Handler(service, bridge=None, agent=None, mode=None, preparation=None, handbook=None, integrated=None):
     class RequestHandler(BaseHTTPRequestHandler):
         def send_json(self, status, data):
             body = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -169,6 +180,15 @@ def Handler(service, bridge=None, agent=None, mode=None):
                 if agent:
                     data["analysis_protocol"] = 3
                     data["analysis_counts"] = agent.diagnostics()
+                if preparation:
+                    data["preparation_protocol"] = 4
+                if integrated:
+                    data["agent_protocol"] = 6
+                if handbook:
+                    data["handbook_protocol"] = 5
+                    data["handbook"] = {"entries": len(handbook.knowledge.documents),
+                                        "dense": handbook.retriever.encoder is not None,
+                                        "rerank": handbook.retriever.reranker is not None}
                 self.send_json(200, data)
             else:
                 self.send_json(404, {"error": "route_not_found"})
@@ -182,6 +202,15 @@ def Handler(service, bridge=None, agent=None, mode=None):
                 return
             if self.path == "/v3/exchange" and agent:
                 self.exchange(agent)
+                return
+            if self.path == "/v4/prepare" and preparation:
+                self.exchange(preparation)
+                return
+            if self.path == "/v5/handbook" and handbook:
+                self.exchange(handbook)
+                return
+            if self.path == "/v6/agent" and integrated:
+                self.exchange(integrated)
                 return
             if self.path != "/v1/guide":
                 self.send_json(404, {"error": "route_not_found"})
@@ -251,6 +280,8 @@ def main():
     auth.add_argument("--logout", action="store_true", help="Disconnect the local ChatGPT session")
     auth.add_argument("--list-models", action="store_true", help="List models available to the authorized ChatGPT account")
     parser.add_argument("--chatgpt-model", help="Select a model from the signed-in ChatGPT account")
+    parser.add_argument("--port", type=int, default=PORT)
+    parser.add_argument("--agent-trace", type=Path)
     args = parser.parse_args()
     if args.mode != "chatgpt" and (args.login or args.logout or args.list_models or args.chatgpt_model):
         parser.error("--login, --logout, --list-models and --chatgpt-model require --mode chatgpt")
@@ -271,8 +302,30 @@ def main():
         if agent.executor:
             stack.callback(agent.executor.shutdown, cancel_futures=True)
         service = GuideService("mock" if args.mode == "chatgpt" else args.mode)
-        server = stack.enter_context(ThreadingHTTPServer(("127.0.0.1", PORT), Handler(service, bridge, agent, args.mode)))
-        print(f"Paimon guide listening on http://127.0.0.1:{PORT} ({args.mode})", flush=True)
+        import sqlite3
+        preparation = None
+        try:
+            from preparation import Preparation
+            preparation = Preparation(knowledge, model=provider.model if provider else None)
+            stack.callback(preparation.close)
+        except (ImportError, OSError, sqlite3.Error) as error:
+            print(f"Preparation disabled: {error}", flush=True)
+        from handbook_answer import Handbook
+        handbook = Handbook(knowledge, model=provider.model if provider else None)
+        stack.callback(handbook.close)
+        if handbook.retriever.errors:
+            print("Handbook fallback:", handbook.retriever.errors, flush=True)
+        integrated = None
+        if args.mode in ("mock", "chatgpt"):
+            try:
+                from integrated import Demo, Integrated, Luna
+                integrated = Integrated(knowledge, Luna(provider.model) if provider else Demo(), args.agent_trace)
+                stack.callback(integrated.close)
+            except (ImportError, OSError, RuntimeError):
+                print("Integrated agent disabled. Check local MCP dependencies.", flush=True)
+        server = stack.enter_context(ThreadingHTTPServer(("127.0.0.1", args.port),
+                                     Handler(service, bridge, agent, args.mode, preparation, handbook, integrated)))
+        print(f"Paimon guide listening on http://127.0.0.1:{server.server_port} ({args.mode})", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

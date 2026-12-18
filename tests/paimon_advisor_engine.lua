@@ -45,7 +45,7 @@ if TheWorld:HasTag("cave") then
         advisor.checkpoints[LUNAR] = {status = "active", stage = "storm", day = TheWorld.state.cycles + 1}
         advisor.journey_cache = nil
         advisor:SetContext(SHADOW)
-        interact(player, "analyze", opened.session, "先不回地表，两条主线怎么准备")
+        interact(player, "ask", opened.session, "先不回地表，两条主线怎么准备")
         local reply = assert(messages[player.userid])
         assert(reply.kind == "answer" and reply.payload.comparison and reply.payload.view.id == SHADOW)
         assert(reply.payload.text:find("在档案馆准备星象探测仪", 1, true))
@@ -124,7 +124,7 @@ TheWorld:DoTaskInTime(.6, function()
                 advisor:SetContext(LUNAR)
                 advisor.checkpoints[SHADOW] = {status = "active", stage = "weaver", day = TheWorld.state.cycles + 1}
                 advisor.journey_cache = nil
-                Ask("analyze", "双线先做哪个", function(compare)
+                Ask("ask", "双线先做哪个", function(compare)
                     assert(compare.comparison and compare.view.id == LUNAR)
                     local prep = "在地表准备暗影中庭"
                     assert(compare.text:find(prep, 1, true))

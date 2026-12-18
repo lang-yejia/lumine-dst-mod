@@ -18,6 +18,8 @@ description: Select read-only game tools for a player's Don't Starve Together gu
 
 玩家在本轮直接给出待澄清对象的名字时，用本轮名称作 `question` 的锚点，沿用上一轮未完成任务的工具和范围。若把该读取绑定到 `pending`，旧指代应来自上一轮，`quote` 则必须来自本轮明确给出的名字。
 
+玩家回忆自己原来打算做什么、追踪了什么或是否暂停时，用 `tracking` 核实存档。它只能说明当前保存的目标与暂停状态，不能推断过去的行动。不要从浏览页推断追踪，单纯回忆目标无需查路线阶段。
+有 `browser.recipe` 时，title 是当前页唯一配方的名称，mention 是原话中核对过的页签指称。玩家用它询问制作缺口、科技或材料时，直接选 `recipe` 和该 target，source 用 question，anchor 照抄 mention，quote 用 title。仅有页面、没有指称时不可推断。
 只有原问句确实单独询问浏览路线时，才添加浏览页读取。若同时还有点名的独立任务，`browser` 绑定的 anchor 必须逐字复制那段独立的路线请求。首领现场问题之后问「当前分片先做什么」通常仍承接该首领。
 
 只输出一个 JSON 对象。能执行时输出 `{"reads":[...]}`，列出 1–3 个必要的只读调用。对象 ID 必须取自 `targets` 或 `routes`。同一任务在多个对象之间犹豫且没有选中项时，必须澄清，即使每个对象都能单独查询；只有玩家明确要查所有项或作比较时才查询多项。若序号超出候选范围，继续澄清。输出 `{"clarify":"一句针对玩家的中文问句"}`。若是 2–3 个具体候选对象，加 `"options":[...]`，每一项是相同工具和参数、不同 target 的完整候选调用，按玩家原话中的顺序排列。候选仅供玩家选择，不执行。没有可指认的候选时省略 options，不从目录补猜选项。保留能够单独完成的请求。玩家明确排除的证据不要查询。
@@ -31,6 +33,7 @@ description: Select read-only game tools for a player's Don't Starve Together gu
 | `progress` | 路线 `target`，只能为 `journey_lunar` 或 `journey_shadow` | 问这档走到哪、下一件事是什么。点名终点首领时也用所属路线 ID |
 | `materials` | 路线或物品 `target`，可选 `scope` 为 `carried`、`camp`、`both` | 查随身、营地或阶段缺口。只查营地时用物品 ID。路线材料支持 `carried` 和 `both` |
 | `compare_routes` | 无 | 一次就能比较两条主线的进度与材料，即使用首领名指代路线 |
+| `tracking` | 无 | 仅读取保存的追踪目标和暂停状态，无目标也如实返回 |
 | `recipe` | 配方 `target` | 查当前配方条件、科技和材料 |
 
 只有玩家明确提出多个不同任务时才增加调用。问双线优先级或「先 A 还是先 B」时用一次 `compare_routes`。只想分别查看阶段时用 `progress`。同一首领既问地点又要核实现场时，一项 `world` 加 `view:"where"` 即可。跟进首领出没条件时也只查这个首领。若比较两种以上物品的数量或缺口，逐项添加 `materials`，并加顶层 `"rank":{"metric":"carried|camp|missing","order":"max|min"}`，每个值只选一项。材料范围应与比较一致。
@@ -39,7 +42,9 @@ description: Select read-only game tools for a player's Don't Starve Together gu
 
 目录中标记 `surface_lunar_rift` 的附身首领，一次 `world` 已核实与这个首领相关的地表月亮裂隙和附身设置。玩家在同一句问该首领的通用地点和这档裂隙时，`world` 加 `view:"where"` 已覆盖两项。查询涵盖的条件无需再次澄清，也无需为裂隙单独创建首领目标。
 
-先确定证据范围，再编写候选。「出没地点」「通常在哪儿」属于通用地点，候选均为 `guide` 加 `view:"where"`。需要当前世界证据的依据是玩家要求核实存档、现在的情况或这趟出发是否能遇到。选编号只选择对象，继续沿用原证据范围；选编号后明确改问当次现场时，才改为 `world`。
+先分清玩家需要的答案。问怎样才能遇见某个首领、出现的前提或触发步骤，用 `guide` 加 `view:"mechanism"`。若只给一个地点无法回答，就不能只选 where。问地点、区域或在什么地方找才选 `view:"where"`。追问可以沿用对象，同时切换所需信息。
+
+例如「怎么才能碰上装甲熊獾？」查 mechanism，接着问「上哪儿找它？」对同一对象查 where。两次都只读手册。请求核实存档、现在的情况或这趟出发是否能遇到才用 `world`。候选也要区分机制和地点，选编号时沿用原证据范围，明确改问现场时才改为 `world`。
 
 「装甲熊獾常在哪？也帮我看这档今晚会不会扑空」→ `{"reads":[{"tool":"world","target":"boss_mutatedbearger","view":"where","forecast":true}]}`。
 

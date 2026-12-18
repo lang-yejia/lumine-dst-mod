@@ -3,11 +3,12 @@ local Crafting = require("paimon/advisor_crafting")
 local Query = require("paimon/advisor_query")
 local BossWorld = require("paimon/boss_world")
 local AnswerEvidence = require("paimon/answer_evidence")
+local Rules = require("paimon/advisor_rules")
 
 local B = {
     protocol_version = 2,
     analysis_version = 3,
-    ai_context_version = 5,
+    ai_context_version = 6,
     answer_generation = AnswerEvidence,
     max_bytes = 12288,
     lifetime = 12,
@@ -31,6 +32,10 @@ function B.QueryView(advisor, query)
         for index, part in ipairs(query.parts) do
             if part.intent == "compare" then
                 evidence.parts[index] = {goal = "routes", intent = part.intent, routes = advisor:RouteSummary().routes}
+            elseif part.intent == "tracking" then
+                local tracked = Rules.GOALS[advisor.goal] and advisor.goal or nil
+                evidence.parts[index] = {goal = "tracking", intent = "tracking", tracked = tracked,
+                    paused = tracked ~= nil and advisor.pause == true}
             else
                 evidence.parts[index] = B.QueryView(advisor, part).evidence
             end

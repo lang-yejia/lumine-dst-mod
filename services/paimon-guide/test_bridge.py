@@ -18,8 +18,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 @contextmanager
-def host_for(bridge, agent=None):
-    with ThreadingHTTPServer(("127.0.0.1", 0), Handler(GuideService(), bridge, agent)) as host:
+def host_for(bridge, agent=None, preparation=None, handbook=None):
+    handler = Handler(GuideService(), bridge, agent, preparation=preparation, handbook=handbook)
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as host:
         thread = Thread(target=host.serve_forever, kwargs={"poll_interval": .02}, daemon=True)
         thread.start()
         try:

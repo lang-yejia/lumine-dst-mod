@@ -159,6 +159,63 @@ class GraphRuntimeTests(unittest.TestCase):
         with patch.object(provider, "browser_relation", return_value="boss"):
             self.assertEqual(provider.plan_question(start), ({"clarify": "你指的是哪个首领？"}, None))
 
+    def test_browser_progress_title_still_requires_route_review(self):
+        provider = self.make_provider("")
+        provider.check_bindings = True
+        start = self.start() | {"question": "根据我现在的情况，下一步应该干什么？", "ai_context": "journey_lunar"}
+        read = dict(tool="progress", target="journey_lunar")
+        proof = dict(source="browser", anchor="下一步应该干什么？", quote="月亮主线", after=None)
+        for decision in ("route", "boss", "unresolved", None):
+            provider.model.content = json.dumps({"plan": {"reads": [read]}, "bindings": [proof]})
+            with self.subTest(decision=decision), patch.object(provider, "browser_relation", return_value=decision) as review:
+                plan, error = provider.plan_question(start)
+                review.assert_called_once()
+                self.assertEqual(review.call_args.args, (start["question"],))
+                if decision == "route":
+                    self.assertEqual((plan, error), ({"reads": [read]}, None))
+                elif decision is None:
+                    self.assertEqual((plan, error), (None, "model_unavailable"))
+                else:
+                    self.assertIn("clarify", plan)
+        for action, binding in ((read, proof | {"quote": "暗影主线"}), (read, proof | {"quote": "战争瓦器人"}),
+                                (read, proof | {"anchor": "月亮主线"}), (read | {"tool": "materials"}, proof),
+                                (read | {"target": "journey_shadow"}, proof | {"quote": "暗影主线"})):
+            provider.model.content = json.dumps({"plan": {"reads": [action]}, "bindings": [binding]})
+            with patch.object(provider, "browser_relation", return_value="route") as review:
+                self.assertIn("clarify", provider.plan_question(start)[0])
+                review.assert_not_called()
+
+    def test_slow_browser_plan_reviews_with_remaining_time_or_reports_unavailable(self):
+        route = {"reads": [{"tool": "progress", "target": "journey_lunar"}]}
+        start = self.start() | {"question": "根据我现在的情况，下一步应该干什么？", "ai_context": "journey_lunar"}
+        unavailable = (None, "model_unavailable")
+        for budget, elapsed, relation, expected in (
+                (12, 6.938, "route", (route, None)), (9, 6.938, "route", (route, None)),
+                (12, 6.938, "boss", ({"clarify": "你指的是哪个首领？"}, None)),
+                (12, 6.938, "unresolved", ({"clarify": "你想查哪个首领、物品或路线？"}, None)),
+                (12, 6.938, "timeout", unavailable), (12, 6.938, "late", unavailable), (7, 6.938, "route", unavailable)):
+            now, timeouts = [0], []
+
+            def plan(messages, schema):
+                now[0] += elapsed
+                return FakeResponse(json.dumps({"plan": route, "bindings": [
+                    dict(source="browser", anchor=None, quote=None, after=None)]}))
+
+            def review(messages, schema, timeout):
+                timeouts.append(timeout)
+                if relation == "timeout":
+                    raise TimeoutError
+                if relation == "late":
+                    now[0] += timeout + .1
+                return FakeResponse(json.dumps({"plan": {"relation": "route" if relation == "late" else relation}}))
+
+            with self.subTest(budget=budget, relation=relation), patch("graph_runtime.monotonic", lambda: now[0]):
+                model = SimpleNamespace(invoke_plan=plan, invoke_plan_bounded=review)
+                provider = GraphProvider(self.knowledge, model)
+                question = "它的召唤前置是什么？" if relation == "boss" else start["question"]
+                self.assertEqual(provider.plan_question(start | {"question": question}, budget=budget), expected)
+                self.assertEqual(timeouts, [budget - 1 - elapsed] if elapsed < budget - 1 else [])
+
     def test_ai_checks_literal_anchor_separately_from_registered_alias(self):
         provider = self.make_provider("")
         provider.check_bindings = True
@@ -198,6 +255,55 @@ class GraphRuntimeTests(unittest.TestCase):
         self.assertEqual(provider.plan_question(start | {"ai_previous": recipe["reads"]}), (recipe, None))
         plan, _ = provider.plan_question(start)
         self.assertNotIn("reads", plan)
+
+    def test_context_binding_requires_confirmed_object_or_named_recipe_page(self):
+        provider = self.make_provider("")
+        provider.check_bindings = True
+        start = self.start() | {"question": "那我应该去哪里找它？", "ai_context": "journey_lunar"}
+        deer = {"tool": "guide", "target": "boss_mutateddeerclops", "view": "where"}
+        proof = dict(source="previous", anchor="它", quote="晶体独眼巨鹿", after=None)
+
+        def accepted(read, binding, **fields):
+            provider.model.content = json.dumps({"plan": {"reads": [read]}, "bindings": [binding]})
+            plan, _ = provider.plan_question(start | fields)
+            return plan == {"reads": [read]}
+
+        self.assertTrue(accepted(deer, proof, ai_previous=[deer]))
+        self.assertFalse(accepted(deer, proof))
+        self.assertFalse(accepted(deer, proof, ai_previous=[deer, dict(tool="guide", target="boss_antlion")]))
+        self.assertFalse(accepted(deer, proof | {"quote": "蚁狮"}, ai_previous=[deer]))
+        self.assertFalse(accepted(deer, proof | {"anchor": "上一只"}, ai_previous=[deer]))
+        recipe = dict(tool="recipe", target="recipe_upgrade")
+        proof = dict(source="question", anchor="升级工具", quote="精制旅人折叠工具", after=None)
+        start["question"] = "我现在还缺什么才能升级工具？"
+        self.assertTrue(accepted(recipe, proof, ai_context="upgrade"))
+        page = json.loads(provider.model.calls[-1][1].content)["browser"]["recipe"]
+        self.assertEqual(page, {"target": "recipe_upgrade", "tab": "工具升级",
+                                "title": "精制旅人折叠工具", "mention": "升级工具"})
+        for anchor, quote in (("才能升级工具", "工具升级"), ("升级工具", "升级工具"),
+                              ("工具升级", None), (None, None)):
+            binding = dict(source="browser", anchor=anchor, quote=quote, after=None)
+            self.assertTrue(accepted(recipe, binding, ai_context="upgrade"))
+            self.assertFalse(accepted(recipe, binding, ai_context="upgrade", question="我还缺什么？"))
+            self.assertFalse(accepted(recipe, binding))
+        self.assertFalse(accepted(recipe, proof | {"quote": "蚁狮"}, ai_context="upgrade"))
+        self.assertFalse(accepted(recipe, proof | {"after": "等过了冬天"}, ai_context="upgrade"))
+        self.assertFalse(accepted(recipe, proof))
+        self.assertFalse(accepted(recipe, proof, ai_context="upgrade", question="它呢？"))
+        self.assertFalse(validate_plan({"reads": [dict(tool="tracking", target="journey_lunar")]}, self.knowledge))
+
+    def test_guide_followup_keeps_target_and_changes_view(self):
+        provider = self.make_provider("")
+        provider.check_bindings = True
+        start = self.start() | {"ai_context": "journey_lunar"}
+        for question, view, source, anchor in (("附身巨鹿怎么才能碰到？", "mechanism", "question", "附身巨鹿"),
+                                               ("那我应该去哪里找它？", "where", "previous", "它")):
+            read = dict(tool="guide", target="boss_mutateddeerclops", view=view)
+            binding = dict(source=source, anchor=anchor, quote="晶体独眼巨鹿", after=None)
+            provider.model.content = json.dumps({"plan": {"reads": [read]}, "bindings": [binding]})
+            plan, error = provider.plan_question(start | {"question": question})
+            self.assertEqual((plan, error), ({"reads": [read]}, None))
+            start["ai_previous"] = plan["reads"]
 
     def test_ai_reviews_browser_scope_and_independence_in_one_pass(self):
         provider = self.make_provider("")

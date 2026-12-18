@@ -306,11 +306,12 @@ class Agent(Bridge):
 
     def plan_question(self, job):
         with self.lock:
-            if job.terminal or job.expires <= self.clock():
+            remaining = job.expires - self.clock()
+            if job.terminal or remaining <= 0:
                 return
             self.metrics["model_attempts"] += 1
         try:
-            plan, error = self.provider.plan_question(job.start)
+            plan, error = self.provider.plan_question(job.start, budget=remaining)
         except Exception:
             plan, error = None, "model_unavailable"
         with self.lock:

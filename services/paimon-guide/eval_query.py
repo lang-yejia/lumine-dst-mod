@@ -65,7 +65,7 @@ class Client:
         if unavailable:
             callback("", False, 0)
             return
-        connection = HTTPConnection("127.0.0.1", self.port, timeout=3)
+        connection = HTTPConnection("127.0.0.1", self.port, timeout=12 if url.endswith(("/v4/prepare", "/v5/handbook")) else 3)
         try:
             connection.request("POST", "/" + url.split("/", 3)[-1], body=body.encode("utf-8"))
             response = connection.getresponse()

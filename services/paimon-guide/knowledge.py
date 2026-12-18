@@ -43,7 +43,8 @@ class Knowledge:
         self.bundle_goal = raw["bundle_goal"]
         self.bundle_limit = raw["bundle_limit"]
         self.answer_generation = raw["answer_generation"]
-        self.goals = frozenset(raw["goals"]) | frozenset(self.query_targets) | {self.bundle_goal}
+        self.tracking_goals = frozenset(raw["goals"])
+        self.goals = self.tracking_goals | frozenset(self.query_targets) | {self.bundle_goal}
         self.tools = raw["tools"]
         self.documents = {row["id"]: row for row in raw["documents"]}
         self.aliases = {goal: tuple(map(normalize, aliases)) for goal, aliases in raw["goal_aliases"].items()}

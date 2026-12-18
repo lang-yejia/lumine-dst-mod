@@ -10,6 +10,7 @@ local READS = {
     progress = {target = true},
     materials = {target = true, scope = true},
     compare_routes = {},
+    tracking = {},
     recipe = {target = true},
 }
 
@@ -28,6 +29,8 @@ local function Bind(read, context)
     end
     if read.tool == "compare_routes" then
         return {goal = "routes", intent = "compare", focused = context}
+    elseif read.tool == "tracking" then
+        return {goal = "tracking", intent = "tracking"}
     end
     local route = ROUTES[read.target] and read.target or nil
     local goal = route and "query_" .. route or read.target

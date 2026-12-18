@@ -16,6 +16,7 @@ READ_ARGS = {
     "progress": ({"target"}, set()),
     "materials": ({"target"}, {"scope"}),
     "compare_routes": (set(), set()),
+    "tracking": (set(), set()),
     "recipe": ({"target"}, set()),
 }
 
@@ -29,7 +30,8 @@ def plan_schema(knowledge):
         return {"type": ["string", "null"] if nullable else "string",
                 "enum": sorted(values) + ([None] if nullable else [])}
 
-    options = {"view": enum(VIEWS, True), "scope": enum(SCOPES, True),
+    options = {"view": {**enum(VIEWS, True), "description": "mechanism 解释如何遇到、触发或召唤。where 只给地点，省略触发条件。fight 是打法，prep 是准备。"},
+               "scope": enum(SCOPES, True),
                **{key: {"type": ["boolean", "null"]} for key in ("guide", "forecast", "camp")}}
     targets = sorted(set(knowledge.query_targets) | set(ROUTES))
     variants, tasks = [], []
@@ -269,7 +271,51 @@ def binding_fields(proof):
             and (proof.get("anchor") is None or proof["source"] != "none"))
 
 
-def invalid_binding(plan, bindings, request, knowledge):
+def recipe_page(knowledge, context, question):
+    """Expose the registered page identity and any unique literal title reference."""
+    pages = {key: spec for key, spec in knowledge.query_targets.items()
+             if spec["kind"] == "recipe" and spec.get("page_tab")}
+    current = [key for key, spec in pages.items() if spec["route"] == context]
+    if len(current) != 1:
+        return None
+    target = current[0]
+    matches = {}
+    for key, spec in pages.items():
+        tab = spec["page_tab"]
+        # Preserve the same title and verb-object forms used by page validation.
+        for form in [tab, *(tab[i:] + tab[:i] for i in range(2, len(tab) - 1))]:
+            if form in question:
+                matches[key] = form
+    spec = pages[target]
+    return {"target": target, "tab": spec["page_tab"], "title": spec["page_title"],
+            "mention": matches.get(target) if len(matches) == 1 else None}
+
+
+def context_anchor(read, proof, request, knowledge):
+    """Verify the model's literal reference against a single confirmed context object."""
+    target, anchor, quote = read["target"], proof.get("anchor"), proof["quote"]
+    page = request["browser"].get("recipe")
+    if (read["tool"] == "recipe" and proof["source"] in ("question", "browser")
+            and page and page["target"] == target and page["mention"]):
+        # The original question already grounds this particular page. Accept a
+        # longer literal clause or the page label in either attribution field.
+        names = (*related_names(target, knowledge), page["title"], page["tab"])
+        return all(value is None or string(value, 180) and (value in names or value in page["mention"]
+                   or page["mention"] in value and value in request["question"]) for value in (anchor, quote))
+    if (not string(anchor, 180) or anchor not in request["question"]
+            or quote is not None and quote not in related_names(target, knowledge)):
+        return False
+    if proof["source"] == "previous":
+        if request["referents"]["targets"] != [target]:
+            return False
+        # A named replacement cannot borrow the previous object's binding.
+        return not any(normalize(name) in normalize(anchor)
+                       for key, spec in knowledge.query_targets.items() if key != target
+                       for name in spec["aliases"])
+    return False
+
+
+def invalid_binding(plan, bindings, request, knowledge, *, allow_browser_title=False):
     """Check model-declared provenance without interpreting the player's question."""
     reads = plan.get("reads", plan.get("options", []))
     if (not isinstance(bindings, list) or len(bindings) != len(reads)) and reads:
@@ -286,14 +332,18 @@ def invalid_binding(plan, bindings, request, knowledge):
             continue
         if target is None:
             return read
+        if context_anchor(read, proof, request, knowledge):
+            continue
         if source == "previous" and any(matches_referent(target, referent, knowledge)
                 for referent in request["referents"]["targets"]) and (
-                quote is None and proof.get("anchor") is None
+                quote is None and proof.get("anchor") is None and len(request["referents"]["targets"]) == 1
                 or question_anchor(proof, target, request["question"], knowledge)):
             continue
         anchor = proof.get("anchor")
-        if (source == "browser" and quote is None and target == request["browser"]["route"]
+        if (source == "browser" and target == request["browser"]["route"]
                 and read["tool"] in ("progress", "materials")
+                and (quote is None or allow_browser_title and read["tool"] == "progress"
+                     and target in ROUTES and quote == knowledge.aliases[target][0])
                 and (anchor is None or string(anchor, 180) and anchor in request["question"])):
             continue
         if source == "pending" and pending and any(
@@ -323,7 +373,7 @@ def valid_read(read, knowledge):
     required, optional = READ_ARGS[tool]
     if not required <= read.keys() - {"tool"} <= required | optional:
         return False
-    if tool == "compare_routes":
+    if tool in ("compare_routes", "tracking"):
         return True
     target = read["target"]
     if not isinstance(target, str):

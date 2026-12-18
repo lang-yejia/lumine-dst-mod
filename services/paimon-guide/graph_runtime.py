@@ -15,11 +15,12 @@ from answer_generation import SKILL as ANSWER_SKILL, answer_schema, compose_layo
 from bridge import LIFETIME, string
 from intent_plan import (SCOPES, SKILL, VIEWS, binding_fields, bind_named_options, catalog, invalid_binding, named_comparison_proof,
                          object_schema, order_options, plan_schema, question_anchor, relation_schema, unwrap_plan, valid_clarification, valid_followup,
-                         valid_options, valid_read, valid_task, validate_plan)
+                         recipe_page, valid_options, valid_read, valid_task, validate_plan)
 
 
 class PlanningState(TypedDict, total=False):
     start: dict
+    review_deadline: float
     topic: str
     observed: list
     issued: list
@@ -115,9 +116,11 @@ class GraphProvider:
                 "question 的 anchor 原样抄写本轮指称，包括助词或版本修饰，不能用目录名替换原话。"
                 "quote 填对应登记名或别名，target 使用规范 ID。若原话本身就是登记名，quote 可填 null。"
                 "例如原话「装甲版的熊獾」，anchor 是「装甲版的熊獾」，quote 是「装甲熊獾」。"
-                "previous 用已确认对象；pending 用待选项；browser 只允许界面路线的进度或材料；"
-                "compare_routes 比较两条固定路线，整项只写一个 {\"source\":\"none\",\"anchor\":null,\"quote\":null}，"
-                "即使原话同时给出两条路线名。previous 与 browser 不需要再把当前对象当成原文填写。"
+                "previous 用唯一已确认对象，anchor 可摘录代词，quote 填登记名，或两者均为 null。"
+                "pending 用待选项。browser 仅用于浏览路线的进度或材料，或有原文页名指称的当前配方。"
+                "浏览路线用 browser 时，anchor 仅摘录原话，quote 默认 null。单独查询当前路线进度时，quote 也可填该路线的首个登记名。"
+                "compare_routes 比较两条固定路线，tracking 读取保存的追踪目标及暂停状态，二者均无 target，"
+                "各写一个 {\"source\":\"none\",\"anchor\":null,\"quote\":null,\"after\":null}。"
                 "旧澄清只有文字时，pending 的 anchor 原样摘录，quote 填对应登记名。"
                 "没有可核实的来源时澄清。不能把代词当作登记名。"
                 "部分完成时，bindings 只对应 reads 的每一项；pending 内用 task 表达缺少对象的原任务，"
@@ -179,7 +182,7 @@ class GraphProvider:
     def decide(self, state):
         start, observed = state["start"], state["observed"]
         if "ai_context" in start:
-            return self.decide_question(start)
+            return self.decide_question(start, state.get("review_deadline"))
         fallback = self.fallback.next_tool(state["topic"], observed, start["goal"])
         if not observed:
             return {"choice": Decision(fallback)}
@@ -205,7 +208,7 @@ class GraphProvider:
             return {"choice": Decision(fallback, "rule_fallback", error)}
         return {"choice": Decision(None if choice == "finish" else choice, "model_analysis")}
 
-    def decide_question(self, start):
+    def decide_question(self, start, review_deadline=None):
         from langchain_core.messages import HumanMessage, SystemMessage
 
         previous = start.get("ai_previous", [])
@@ -219,6 +222,9 @@ class GraphProvider:
                                  "targets": referents},
                    "previous_reads": previous, "pending_clarification": None,
                    "routes": self.knowledge.aliases, "targets": self.targets}
+        page = recipe_page(self.knowledge, viewed_route, start["question"])
+        if page:
+            request["browser"]["recipe"] = page
         followup = start.get("ai_followup")
         if valid_followup(followup, self.knowledge):
             request["pending_clarification"] = {
@@ -263,7 +269,9 @@ class GraphProvider:
                 plan = {"clarify": plan["clarify"]}
             if validate_plan(plan, self.knowledge):
                 if self.check_bindings:
-                    plan = self.ground_question_plan(plan, data.get("bindings"), request, started)
+                    plan = self.ground_question_plan(plan, data.get("bindings"), request, started, review_deadline)
+                    if plan is None:
+                        return {"plan_error": "model_unavailable"}
                 return {"question_plan": plan}
         except (ValueError, TypeError, RecursionError):
             pass
@@ -279,7 +287,7 @@ class GraphProvider:
             result["task"] = descriptor
         return result
 
-    def ground_question_plan(self, plan, bindings, request, started):
+    def ground_question_plan(self, plan, bindings, request, started, review_deadline=None):
         if "clarify" in plan:
             pending = self.ground_clarification(plan, bindings, request, started)
             suggested = ({key: value for key, value in plan["options"][0].items() if key != "target"}
@@ -300,10 +308,11 @@ class GraphProvider:
             if (binding_fields(proof) and proof["source"] == "browser" and read["tool"] in ("progress", "materials")
                     and proof.get("anchor") is None and read.get("target") != request["browser"]["route"]):
                 continue
-            if (invalid_binding({"reads": [read]}, [proof], request, self.knowledge)
+            if (invalid_binding({"reads": [read]}, [proof], request, self.knowledge,
+                                allow_browser_title=len(reads) == 1 and plan.keys() == {"reads"})
                     and not self.confirm_description(read, proof, request, started)):
                 unresolved.append(self.clarify_read(read, task=len(reads) > 1))
-            elif proof["source"] == "browser":
+            elif proof["source"] == "browser" and read["tool"] != "recipe":
                 browser.append((read, proof))
             else:
                 ready.append(read)
@@ -336,7 +345,11 @@ class GraphProvider:
                 return {"reads": keep, "pending": self.ground_clarification(fallback, None, request, started)}
             return {"reads": keep}
         if browser:
-            relation = self.browser_relation(request["question"]) if monotonic() - started < 5 else None
+            deadline = started + LIFETIME - 1 if review_deadline is None else review_deadline
+            relation = self.browser_relation(request["question"], deadline=deadline)
+            # Only an actual semantic verdict can authorize a read or ask for clarification.
+            if relation is None or monotonic() >= deadline:
+                return None
             if relation == "route":
                 ready.extend(read for read, _ in browser)
             else:
@@ -529,11 +542,12 @@ class GraphProvider:
                   "pending_clarification": request["pending_clarification"]}
         return self.read_relation(RELATION_SYSTEM, prompt, ("all", "choose")) == "all"
 
-    def browser_relation(self, question):
-        return self.read_relation(BROWSER_SYSTEM, {"question": question}, ("route", "boss", "unresolved"))
+    def browser_relation(self, question, *, deadline):
+        return self.read_relation(BROWSER_SYSTEM, {"question": question}, ("route", "boss", "unresolved"),
+                                  deadline=deadline)
 
-    def read_relation(self, system, prompt, relations):
-        value = self.read_check(system, prompt, relation_schema(relations))
+    def read_relation(self, system, prompt, relations, *, deadline=None):
+        value = self.read_check(system, prompt, relation_schema(relations), deadline=deadline)
         if value and value.keys() == {"relation"} and value["relation"] in relations:
             return value["relation"]
 
@@ -555,8 +569,10 @@ class GraphProvider:
         except Exception:
             pass
 
-    def plan_question(self, start):
-        result = self.graph.invoke({"start": start, "topic": "query", "observed": [], "issued": []})
+    def plan_question(self, start, *, budget=LIFETIME):
+        # Queue time is already deducted by Agent. Reserve one second for the Lua evidence round trip.
+        result = self.graph.invoke({"start": start, "topic": "query", "observed": [], "issued": [],
+                                    "review_deadline": monotonic() + min(budget, LIFETIME) - 1})
         return result.get("question_plan"), result.get("plan_error")
 
     def compose(self, state):

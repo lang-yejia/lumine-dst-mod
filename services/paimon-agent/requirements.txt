@@ -1,0 +1,6 @@
+langgraph==1.2.25
+langchain-core==1.9.2
+filelock==3.32.7
+httpx==0.29.0
+httpx-sse==0.4.3
+PyJWT[crypto]==2.15.1
