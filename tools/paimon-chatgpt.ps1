@@ -24,8 +24,9 @@ if (-not $Test -and ($Expanded -or $PSBoundParameters.ContainsKey("Repeat"))) {
 
 try {
     $env:PYTHONPATH = $dependencies
-    if (-not (Test-Path (Join-Path $dependencies "httpx_sse/__init__.py"))) {
-        py -3 -m pip install --disable-pip-version-check --target $dependencies -r (Join-Path $service "requirements-chatgpt.txt")
+    if (-not (Test-Path (Join-Path $dependencies "httpx_sse/__init__.py")) -or
+        -not (Test-Path (Join-Path $dependencies "langgraph/checkpoint/sqlite/__init__.py"))) {
+        py -3 -m pip install --disable-pip-version-check --upgrade --target $dependencies -r (Join-Path $service "requirements-chatgpt.txt")
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     }
     if ($Test) {

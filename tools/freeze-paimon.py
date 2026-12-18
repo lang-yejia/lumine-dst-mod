@@ -54,7 +54,25 @@ def save(path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def freeze(snapshot, isolated, steam_game, dependencies):
+def stage_rag(source, isolated, revision):
+    # Keep redistributable inference files separate from workspace caches and private checkpoints.
+    paths = [Path("handbook.sqlite3"), Path("python")]
+    for folder in ("model", "reranker"):
+        paths.extend(Path(folder) / name for name in ("model_quantized.onnx", "tokenizer.json"))
+    if not all((source / path).exists() for path in paths):
+        raise ValueError("Incomplete RAG assets")
+    target = isolated / ".tools/paimon-rag"
+    files = manifest(source, paths)
+    for name in files:
+        dest = target / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source / name, dest)
+    if manifest(target, paths) != files:
+        raise ValueError("RAG copy mismatch")
+    save(isolated / "rag-manifest.json", {"content_rev": revision, "files_sha256": files})
+
+
+def freeze(snapshot, isolated, steam_game, dependencies, rag_assets=None):
     game = isolated / "game"
     mod = Path("game/mods/lumine")
     if (isolated == steam_game or isolated.is_relative_to(steam_game) or steam_game.is_relative_to(isolated)
@@ -100,6 +118,8 @@ def freeze(snapshot, isolated, steam_game, dependencies):
     (game / "bin64/steam_appid.txt").write_text("322330\n", encoding="ascii")
     deps = isolated / ".tools/paimon-chatgpt"
     shutil.copytree(dependencies, deps, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".env"))
+    if rag_assets:
+        stage_rag(rag_assets, isolated, expected["content_rev"])
     build_manifest = steam_game.parent.parent / "appmanifest_322330.acf"
     steam_build = re.search(r'"buildid"\s+"(\d+)"', build_manifest.read_text(encoding="utf-8"))
     save(isolated / "installed-manifest.json", {**expected, "source_manifest": str(snapshot / "source-manifest.json"),
@@ -117,5 +137,7 @@ if __name__ == "__main__":
     cli.add_argument("--isolated", type=Path, required=True)
     cli.add_argument("--steam-game", type=Path, required=True)
     cli.add_argument("--dependencies", type=Path, default=ROOT / ".tools/paimon-chatgpt")
+    cli.add_argument("--rag-assets", type=Path)
     args = cli.parse_args()
-    freeze(args.snapshot.resolve(), args.isolated.resolve(), args.steam_game.resolve(), args.dependencies.resolve())
+    freeze(args.snapshot.resolve(), args.isolated.resolve(), args.steam_game.resolve(), args.dependencies.resolve(),
+           args.rag_assets.resolve() if args.rag_assets else None)

@@ -3,3 +3,55 @@
 reference/
 __pycache__/
 *.py[cod]
+
+# Local setup, downloads and retrieval weights (keep Mod animation ZIPs).
+.venv/
+.pytest_cache/
+*.onnx
+*.onnx.data
+*.safetensors
+*.gguf
+*.part
+
+# Local sign-in and private configuration.
+.env
+.env.*
+!.env.example
+session.dat
+session.dat.*
+session.lock
+login.lock
+*.key
+*.pfx
+*.p12
+
+# Logs, replay records and databases, including SQLite companion files.
+*.log
+*.log.*
+*.jsonl
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-*
+*.sqlite3-*
+*.db-*
+*.sqlite3.*.tmp
+*.sqlite3.tmp
+handbook.*.tmp
+client_log.txt
+server_log.txt
+
+# Local QA copies, generated manifests and player data.
+/game/
+/LuminePaimonQA/
+/client-data/
+/client-cloud/
+/guide-data/
+/installed-manifest.json
+/agent-manifest.json
+/mcp-manifest.json
+/rag-manifest.json
+/Cluster_*/
+/DoNotStarveTogether/
+/LuminePaimon/
+cluster_token.txt

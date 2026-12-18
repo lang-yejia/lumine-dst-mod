@@ -58,6 +58,9 @@ def build(dst_build):
     query_targets = {}
     for key, spec in load("paimon/advisor_query").TARGETS.items():
         entry = {"kind": spec.kind, "text": spec.text, "aliases": list(spec.aliases.values())}
+        if spec.kind == "recipe" and spec.route and goals[spec.route]:
+            entry["page_tab"] = goals[spec.route].tab
+            entry["page_title"] = goals[spec.route].title
         for field in ("item", "route", "amount", "where", "mutation_tuning", "journey_route", "base_target"):
             if spec[field] is not None:
                 entry[field] = spec[field]

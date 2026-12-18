@@ -1,0 +1,10 @@
+# Direct packages from the Windows CPython 3.12 integration environment.
+# Shared constraints for separate pip targets. Transitive dependencies are not locked.
+httpx==0.29.0
+httpx-sse==0.4.3
+PyJWT==2.15.1
+pydantic==2.14.4
+langgraph-checkpoint-sqlite==3.2.0
+langchain-openai==1.8.8
+numpy==2.3.5
+sqlite-vec==0.1.9

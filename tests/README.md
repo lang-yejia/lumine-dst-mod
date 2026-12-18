@@ -12,7 +12,9 @@ py -3 -m pip install --target .tools/journey-lua -r tests/requirements.txt
 | 核心 | `py -3 tools/test-journey.py core` | 证物提交条件、快照拒收、单件提取异常、独立玩家与服务端权限、奖励幂等、损坏存档、旧档与恢复。 |
 | 完整 | `py -3 tools/test-journey.py full` | 快速和核心检查，加上从派蒙动作进入的模拟集成、满格、队列上限、存档时点、入袋回调异常、换角、实际 DST 安装中的图集、纹理和证物定义。 |
 
-默认读取本机 F 盘的 DST 安装。其他位置可传 `--dst-root "D:\SteamLibrary\steamapps\common\Don't Starve Together"` 或设置环境变量 `DST_ROOT`。快速与核心不需要安装游戏。
+请在需要原版资源时传 `--dst-root "<你的 DST 安装目录>"` 或设置环境变量 `DST_ROOT`。完整层级和单独指定 `skilltree`、`cryo`、`gear` 时会读取原版资源。派蒙的 Lua 定向检查不需要安装游戏。
+
+派蒙智能问答另见[源码配置](../docs/setup.md)与[评估说明](../docs/evaluation.md)。配齐检索资源后，`py -3.12 -I -S -B -X utf8 tests/paimon_integrated.py` 使用脚本模型和真实 MCP，不启动游戏。名称中包含 `engine` 的 Lua 夹具面向原生引擎，不属于这条离线命令。
 
 ## 日常用法
 

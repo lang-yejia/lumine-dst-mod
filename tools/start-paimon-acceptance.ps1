@@ -13,6 +13,23 @@ if (-not (Test-Path -LiteralPath (Join-Path $root "installed-manifest.json"))) {
     throw "Run from the staged acceptance installation."
 }
 
+if ($Mode -ne "Client" -and (Select-String -Quiet -LiteralPath (Join-Path $root "installed-manifest.json") -Pattern '^\s*"agent_protocol":\s*6,')) {
+    $data = Join-Path $root "guide-data"
+    New-Item -ItemType Directory -Path $data -Force | Out-Null
+    $env:PAIMON_RAG_DIR = Join-Path $root ".tools/paimon-rag"
+    $env:PAIMON_PREPARE_DB = Join-Path $data "preparation.sqlite3"
+    $options = @("--agent-trace", (Join-Path $data "agent.jsonl"))
+    if ($Mode -eq "Guide") {
+        if (-not $Model) { $Model = "gpt-6-luna" }
+        $options += @("--mode", "chatgpt", "--chatgpt-model", $Model)
+        if ($Login) { $options += "--login" }
+    } else {
+        $options += @("--mode", "mock")
+    }
+    py -3.12 -I -S -B -X utf8 (Join-Path $root "services/paimon-guide/server.py") @options
+    exit $LASTEXITCODE
+}
+
 switch ($Mode) {
     "Guide" {
         $options = @{}
