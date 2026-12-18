@@ -173,6 +173,11 @@ def Handler(service, bridge=None, agent=None, mode=None, preparation=None, handb
         def do_GET(self):
             if not self.local_request():
                 self.send_json(403, {"error": "invalid_origin"})
+            elif self.path in ("/ready", "/metrics"):
+                data = integrated.status() if integrated else {"ready": False}
+                if self.path == "/metrics" and integrated:
+                    data.update(integrated.trace.snapshot())
+                self.send_json(503 if self.path == "/ready" and not data["ready"] else 200, data)
             elif self.path == "/health":
                 data = {"version": VERSION, "mode": mode or service.mode}
                 if bridge:
@@ -262,7 +267,8 @@ def Handler(service, bridge=None, agent=None, mode=None, preparation=None, handb
             except (BrokenPipeError, ConnectionResetError):
                 pass
             except BridgeError as error:
-                self.send_json(409 if str(error) == "busy" else 400, {"error": str(error)})
+                status = {"busy": 409, "rate_limited": 429, "agent_unavailable": 503}.get(str(error), 400)
+                self.send_json(status, {"error": str(error)})
             except (TimeoutError, ValueError, TypeError, RecursionError):
                 self.send_json(400, {"error": "invalid_data"})
 
@@ -282,7 +288,10 @@ def main():
     parser.add_argument("--chatgpt-model", help="Select a model from the signed-in ChatGPT account")
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--agent-trace", type=Path)
+    parser.add_argument("--container", action="store_true", help="Docker only, publish on host loopback")
     args = parser.parse_args()
+    if args.container and (not Path("/.dockerenv").is_file() or args.mode == "chatgpt" or args.port != PORT):
+        parser.error("Container mode requires Docker, port 17654 and mock or model mode")
     if args.mode != "chatgpt" and (args.login or args.logout or args.list_models or args.chatgpt_model):
         parser.error("--login, --logout, --list-models and --chatgpt-model require --mode chatgpt")
     with ExitStack() as stack:
@@ -308,22 +317,32 @@ def main():
             from preparation import Preparation
             preparation = Preparation(knowledge, model=provider.model if provider else None)
             stack.callback(preparation.close)
-        except (ImportError, OSError, sqlite3.Error) as error:
-            print(f"Preparation disabled: {error}", flush=True)
+        except (ImportError, OSError, sqlite3.Error):
+            print("Preparation disabled. Check SQLite and local data permissions.", flush=True)
         from handbook_answer import Handbook
         handbook = Handbook(knowledge, model=provider.model if provider else None)
         stack.callback(handbook.close)
         if handbook.retriever.errors:
-            print("Handbook fallback:", handbook.retriever.errors, flush=True)
+            print("Handbook fallback. Check resources and index revision.", flush=True)
         integrated = None
-        if args.mode in ("mock", "chatgpt"):
-            try:
-                from integrated import Demo, Integrated, Luna
-                integrated = Integrated(knowledge, Luna(provider.model) if provider else Demo(), args.agent_trace)
-                stack.callback(integrated.close)
-            except (ImportError, OSError, RuntimeError):
-                print("Integrated agent disabled. Check local MCP dependencies.", flush=True)
-        server = stack.enter_context(ThreadingHTTPServer(("127.0.0.1", args.port),
+        try:
+            from integrated import Demo, Integrated, Luna
+            if args.mode == "model":
+                import httpx
+                from model_gateway import Compatible
+                backend = Compatible(stack.enter_context(httpx.Client(trust_env=False, follow_redirects=False)))
+            elif args.mode == "chatgpt":
+                backend = Luna(provider.model)
+            else:
+                backend = Demo()
+            integrated = Integrated(knowledge, backend, args.agent_trace)
+            stack.callback(integrated.close)
+        except (ImportError, OSError, RuntimeError):
+            print("Integrated agent disabled. Check local MCP dependencies and trace permissions.", flush=True)
+        except ValueError:
+            raise SystemExit("Invalid v6 settings. Check PAIMON_V6_* ranges and trace location.") from None
+        bind = "0.0.0.0" if args.container else "127.0.0.1"
+        server = stack.enter_context(ThreadingHTTPServer((bind, args.port),
                                      Handler(service, bridge, agent, args.mode, preparation, handbook, integrated)))
         print(f"Paimon guide listening on http://127.0.0.1:{server.server_port} ({args.mode})", flush=True)
         try:
@@ -357,7 +376,7 @@ def configure_chatgpt(stack, args):
                 print(f"{slug}  {label}")
             return None
         model = ChatGPTPlanModel(account, http, args.chatgpt_model)
-        print(f"派蒙将使用已授权的 ChatGPT 套餐和模型 {model.model}。", flush=True)
+        print("派蒙将使用已授权的 ChatGPT 套餐模型。", flush=True)
         return model
     except SignInError as error:
         raise SystemExit(str(error)) from None

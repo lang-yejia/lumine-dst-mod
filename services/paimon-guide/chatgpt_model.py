@@ -44,15 +44,17 @@ class ChatGPTPlanModel:
     def invoke_plan(self, messages, schema):
         return self.invoke_plan_bounded(messages, schema, 8)
 
-    def invoke_plan_bounded(self, messages, schema, timeout):
-        return self.invoke(messages, timeout=timeout, text_format={
+    def invoke_plan_bounded(self, messages, schema, timeout, *, cancelled=None):
+        return self.invoke(messages, timeout=timeout, cancelled=cancelled, text_format={
             "type": "json_schema", "name": "paimon_query_plan", "strict": True, "schema": schema})
 
-    def invoke(self, messages, *, text_format=None, timeout=8):
+    def invoke(self, messages, *, text_format=None, timeout=8, cancelled=None):
         instructions, player = messages
         deadline = monotonic() + timeout
         headers = {"Authorization": "Bearer " + self.account.access_token(self.http)}
         remaining = deadline - monotonic()
+        if cancelled and (cancelled() or remaining <= 0):
+            raise TimeoutError
         if remaining <= 0:
             raise SignInError("ChatGPT 规划超时。")
         body = {"model": self.model, "instructions": instructions.content,
@@ -70,6 +72,10 @@ class ChatGPTPlanModel:
             # Some intermediaries omit this header on streaming Responses.
             source.response.headers.setdefault("Content-Type", "text/event-stream")
             for event in source.iter_sse():
+                if cancelled and (cancelled() or monotonic() >= deadline):
+                    if event.event in {"response.completed", "response.incomplete", "response.failed"}:
+                        return SimpleNamespace(content=None, usage=(event.json().get("response") or {}).get("usage"))
+                    raise TimeoutError
                 if monotonic() >= deadline:
                     raise SignInError("ChatGPT 规划超时。")
                 if event.event == "response.output_text.delta":
@@ -80,14 +86,19 @@ class ChatGPTPlanModel:
                 elif event.event == "response.output_text.done":
                     final_text = event.json()["text"]
                 elif event.event == "response.completed":
-                    content = completed_text(event.json())
+                    completed = event.json()
+                    content = completed_text(completed)
                     if content is None:
                         content = final_text
                     if content is None and size <= output_limit:
                         content = "".join(chunks)
                     if not content or len(content) > output_limit:
+                        if cancelled:
+                            return SimpleNamespace(content=None, usage=(completed.get("response") or {}).get("usage"))
                         raise SignInError("ChatGPT 未返回长度合适的规划。")
-                    return SimpleNamespace(content=content)
+                    return SimpleNamespace(content=content, usage=(completed.get("response") or {}).get("usage"))
                 elif event.event in {"response.failed", "response.incomplete", "error"}:
+                    if cancelled and event.event != "error":
+                        return SimpleNamespace(content=None, usage=(event.json().get("response") or {}).get("usage"))
                     break
         raise SignInError("ChatGPT 未返回完整规划。")

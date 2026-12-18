@@ -29,6 +29,7 @@ login.lock
 *.log
 *.log.*
 *.jsonl
+*.jsonl.*
 *.sqlite
 *.sqlite3
 *.db

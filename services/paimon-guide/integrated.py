@@ -1,6 +1,6 @@
 """v6 loopback adapter. One event loop owns MCP, graph tasks and window-local context."""
 import asyncio
-from collections import OrderedDict
+from collections import OrderedDict, deque
 from copy import deepcopy
 import json
 import os
@@ -11,7 +11,8 @@ import sys
 import threading
 from time import monotonic
 
-from bridge import BridgeError
+from bridge import BridgeError, string
+from agent_ops import Diagnostics, Settings
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "services/paimon-agent"), str(ROOT / "services/paimon-mcp")]
@@ -19,6 +20,7 @@ from client import connect
 from evidence import Gateway, READ, SEARCH, STOCK, Rejected
 from memory import Working
 from runtime import Turn, Limits, Luna
+from model_gateway import ModelGateway
 
 
 BASE = {"kind", "protocol_version", "content_rev", "mod_version", "scope", "request_id"}
@@ -46,8 +48,9 @@ class Saved:
 
 
 class GameGateway(Gateway):
-    def __init__(self, session, tools, kb):
+    def __init__(self, session, tools, kb, service=None):
         super().__init__(session, tools, "game", kb)
+        self.service = service
         self.items = {s["item"]: s["aliases"][0] for s in kb.query_targets.values() if s["kind"] == "item"}
         self.items.update(shadowheart="普通暗影中庭", nightmarefuel="噩梦燃料", goldnugget="金块",
                           gears="齿轮", flint="燧石", log="木头", boards="木板", cutstone="石砖")
@@ -64,6 +67,20 @@ class GameGateway(Gateway):
         return dict(item_id=argument, snapshot_id="game")
 
     async def invoke(self, name, args, timeout):
+        if name == READ and self.service and self.service.config.cache:
+            # bind() has already restricted the ID to this turn's readable set.
+            key = (self.kb.revision, args["source_id"])
+            cache = self.service.cache
+            if key in cache:
+                cache.move_to_end(key)
+                self.service.trace.count("cache_hits")
+                return deepcopy(cache[key])
+            row = await super().invoke(name, args, timeout)
+            self.service.trace.count("cache_misses")
+            cache[key] = deepcopy(row)
+            if len(cache) > self.service.config.cache:
+                cache.popitem(last=False)
+            return row
         if name != STOCK:
             return await super().invoke(name, args, timeout)
         item = args["item_id"]
@@ -116,14 +133,20 @@ class Job:
     def __init__(self, service, data):
         self.base = {k: data[k] for k in BASE - {"kind"}}
         self.token = secrets.token_hex(16)
-        self.gate = GameGateway(service.session, service.tools, service.kb)
+        self.gate = GameGateway(service.session, service.tools, service.kb, service)
         self.memory = Saved(data, service.kb)
         self.context = deepcopy(service.windows.get(data["scope"], Working()))
-        self.turn = Turn(self.gate, service.model, Limits(timeout_s=65, tool_timeout_ms=7000),
+        self.turn = Turn(self.gate, service.model, service.limits,
                          service.trace, data["scope"], data["question"], self.context, self.memory)
         self.task = asyncio.create_task(self.turn.run())
+        self.task.add_done_callback(self.finished)
         self.expires = monotonic() + 75
         self.delivered = False
+
+    def finished(self, task):
+        if task.cancelled() or task.exception():
+            self.turn.log("aborted", error="cancelled" if task.cancelled() else "runtime_error",
+                          usage=self.turn.model_usage)
 
     def reply(self, kind, **fields):
         return dict(self.base, kind=kind, token=self.token, **fields)
@@ -147,20 +170,26 @@ class Job:
         origin = result["answer_origin"]
         status = result["status"]
         if status == "fallback" and not (items or docs):
-            return self.reply("unavailable")
+            return self.reply("unavailable", reason=result["error"])
         self.delivered = True
-        return self.reply("final", docs=docs, items=items, status=status, origin=origin,
+        return self.reply("final", docs=docs, items=items, status=status, origin=origin, reason=result["error"],
                           answer="" if status == "fallback" else result["answer"], run_id=result["run_id"])
 
 
 class Integrated:
     def __init__(self, kb, model, trace_path=None):
-        self.kb, self.model = kb, model
+        self.config = cfg = Settings.load()
+        self.kb, self.model = kb, ModelGateway(model, cfg)
+        self.limits = Limits(max_rounds=cfg.rounds, max_tools=cfg.tools, timeout_s=cfg.seconds,
+                             model_timeout_s=cfg.model_seconds, tool_timeout_ms=7000)
+        self.starts, self.cache = deque(), OrderedDict()
+        self.mcp_checked = 0
         self.jobs, self.windows = {}, OrderedDict()
         root = Path(os.getenv("LOCALAPPDATA") or Path.home()) / "LuminePaimon"
         path = Path(trace_path or root / "game-agent.jsonl")
         path.parent.mkdir(parents=True, exist_ok=True)
         self.path = path
+        self.trace = Diagnostics(path, cfg)
         self.ready = threading.Event()
         self.worker = threading.Thread(target=self._main, daemon=True)
         self.worker.start()
@@ -171,42 +200,82 @@ class Integrated:
     def _main(self):
         try:
             asyncio.run(self._serve())
+        except Exception:
+            self.trace.count("worker_failures")
         finally:
             self.ready.set()
+
+    def status(self):
+        circuit = self.model.state()
+        mcp = self.worker.is_alive() and self.mcp_checked > 0 and monotonic()-self.mcp_checked < 50
+        capacity = self.model.active < self.config.parallel and not (circuit == "half_open" and self.model.active)
+        starts = tuple(self.starts)
+        recent = len(starts) >= self.config.starts and starts[0] > monotonic() - 60
+        return dict(ready=mcp and circuit != "open" and not self.model.probing and capacity and len(self.jobs) < 4 and not recent,
+                    rate_limited=recent,
+                    mcp=mcp, circuit=circuit, active=self.model.active, capacity=self.config.parallel,
+                    jobs=len(self.jobs), cache_entries=len(self.cache), provider=self.model.provider)
 
     async def _serve(self):
         self.loop = asyncio.get_running_loop()
         self.stop = asyncio.Event()
-        with self.path.open("a", encoding="utf-8") as self.trace:
+        with self.trace:
             async with connect(handbook_only=True) as session:
                 self.tools = (await session.list_tools()).tools
                 GameGateway(session, self.tools, self.kb)
                 self.session = session
+                self.mcp_checked = monotonic()
                 self.ready.set()
-                await self.stop.wait()
-                for job in self.jobs.values():
+                while not self.stop.is_set():
+                    try:
+                        await asyncio.wait_for(self.stop.wait(), 20)
+                    except TimeoutError:
+                        try:
+                            tools = (await asyncio.wait_for(session.list_tools(), 4)).tools
+                            GameGateway(session, tools, self.kb)
+                            self.mcp_checked = monotonic()
+                        except Exception:
+                            self.mcp_checked = 0
+                pending = list(self.jobs.values())
+                for job in pending:
+                    job.timer.cancel()
                     job.task.cancel()
-                await asyncio.gather(*(j.task for j in self.jobs.values()), return_exceptions=True)
+                await asyncio.gather(*(j.task for j in pending), return_exceptions=True)
 
     def close(self):
         if hasattr(self, "stop") and not self.loop.is_closed():
             self.loop.call_soon_threadsafe(self.stop.set)
-        self.worker.join(6)
+        self.worker.join(35)
 
     def exchange(self, data):
+        try:
+            return self._exchange(data)
+        except BridgeError:
+            self.trace.count("request_rejections")
+            raise
+
+    def _exchange(self, data):
+        if not self.worker.is_alive() or self.loop.is_closed():
+            raise BridgeError("agent_unavailable")
         check(isinstance(data, dict))
         kind = data.get("kind")
         check(isinstance(kind, str) and kind in FIELDS and set(data) == BASE | FIELDS[kind])
-        check(data["protocol_version"] == 6 and data["mod_version"] == self.kb.mod_version
+        check(type(data["protocol_version"]) is int and data["protocol_version"] == 6 and data["mod_version"] == self.kb.mod_version
               and data["content_rev"] == self.kb.revision)
         for key in ("scope", "request_id"):
             check(isinstance(data[key], str) and re.fullmatch(r"[a-zA-Z0-9_.:-]{1,120}", data[key]))
         if kind == "start":
-            q = data["question"]
-            check(isinstance(q, str) and q.strip() and len(q.encode()) <= 600)
+            check(string(data["question"], 600))
             check(isinstance(data["goal"], str) and (not data["goal"] or data["goal"] in self.kb.documents))
             check(data["style"] in ("", "brief", "detailed"))
-        return asyncio.run_coroutine_threadsafe(self._step(data), self.loop).result(2)
+        else:
+            check(isinstance(data["token"], str) and re.fullmatch("[a-f0-9]{32}", data["token"]))
+        future = asyncio.run_coroutine_threadsafe(self._step(data), self.loop)
+        try:
+            return future.result(2)
+        except TimeoutError:
+            future.cancel()
+            raise BridgeError("agent_unavailable") from None
 
     def discard(self, scope, job):
         if self.jobs.get(scope) is job:
@@ -218,11 +287,18 @@ class Integrated:
         scope, kind = data["scope"], data["kind"]
         job = self.jobs.get(scope)
         if kind == "start":
+            now = monotonic()
+            while self.starts and self.starts[0] <= now - 60:
+                self.starts.popleft()
+            if len(self.starts) >= self.config.starts:
+                self.trace.count("rate_limited")
+                raise BridgeError("rate_limited")
             if job:
                 check(job.base["request_id"] != data["request_id"])
                 self.discard(scope, job)
             if len(self.jobs) >= 4:
                 raise BridgeError("busy")
+            self.starts.append(now)
             job = self.jobs[scope] = Job(self, data)
             job.timer = self.loop.call_later(75, self.discard, scope, job)
             return job.reply("waiting")

@@ -88,6 +88,23 @@ OPTION_SCOPE_SYSTEM = """只判定这次待选任务的证据范围。通用出�
 输出 {"plan":{"relation":"guide"}}、{"plan":{"relation":"world"}} 或 {"plan":{"relation":"unresolved"}}。"""
 
 
+def model_settings():
+    base = os.environ.get("PAIMON_AI_BASE_URL", "").rstrip("/")
+    name = os.environ.get("PAIMON_AI_MODEL", "").strip()
+    try:
+        parsed = urlsplit(base)
+        port = parsed.port
+    except ValueError:
+        raise RuntimeError("Invalid PAIMON_AI_BASE_URL") from None
+    if (not name or not parsed.hostname or parsed.username is not None or parsed.password is not None
+            or port == 0 or parsed.query or parsed.fragment or parsed.path not in ("", "/v1")
+            or "\\" in base or any(ch.isspace() or ord(ch) < 32 for ch in base)
+            or (parsed.scheme != "https" and not (parsed.scheme == "http" and parsed.hostname in
+                                                  {"localhost", "127.0.0.1", "::1"}))):
+        raise RuntimeError("Configure a safe PAIMON_AI_BASE_URL and PAIMON_AI_MODEL")
+    return base, name, os.environ.get("PAIMON_AI_API_KEY") or "local-model"
+
+
 class GraphProvider:
     def __init__(self, knowledge, model=None, *, compose=True):
         try:
@@ -144,19 +161,9 @@ class GraphProvider:
             from langchain_openai import ChatOpenAI
         except ImportError as error:
             raise RuntimeError("Install requirements-model.txt to enable model mode") from error
-        base = os.environ.get("PAIMON_AI_BASE_URL", "").rstrip("/")
-        parsed = urlsplit(base)
-        name = os.environ.get("PAIMON_AI_MODEL", "").strip()
-        if (not name or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment
-                or parsed.path not in ("", "/v1")
-                or (parsed.scheme != "https" and not (parsed.scheme == "http" and parsed.hostname in
-                                                        {"localhost", "127.0.0.1", "::1"}))):
-            raise RuntimeError("Configure a safe PAIMON_AI_BASE_URL and PAIMON_AI_MODEL")
-        key = os.environ.get("PAIMON_AI_API_KEY") or "local-model"
-        options = {}
-        if parsed.hostname in {"localhost", "127.0.0.1", "::1"}:
-            import httpx
-            options["http_client"] = httpx.Client(trust_env=False, timeout=4)
+        import httpx
+        base, name, key = model_settings()
+        options = {"http_client": httpx.Client(trust_env=False, follow_redirects=False, timeout=4)}
         return ChatOpenAI(model=name, base_url=base, api_key=key, timeout=4, max_retries=0,
                           temperature=0, max_tokens=320, **options)
 

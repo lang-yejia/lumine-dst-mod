@@ -80,13 +80,44 @@ class Luna:
             self.model = adapter.model
 
     def invoke(self, payload, timeout):
+        return self.invoke_result(payload, timeout).content
+
+    def invoke_result(self, payload, timeout, cancelled=None):
         started = monotonic()
         if not self.adapter:
             self.adapter = ChatGPTPlanModel(LocalAccount(), self.http, self.model)
         messages = [SimpleNamespace(content=SKILL),
                     SimpleNamespace(content=json.dumps(payload, ensure_ascii=False, separators=(",", ":")))]
+        kwargs = {"cancelled": cancelled} if cancelled and isinstance(self.adapter, ChatGPTPlanModel) else {}
         return self.adapter.invoke_plan_bounded(messages, action_schema(payload),
-                                                max(.01, timeout - (monotonic() - started))).content
+                                                max(.01, timeout - (monotonic() - started)), **kwargs)
+
+
+def parse_action(raw, payload=None):
+    def unique(pairs):
+        data = dict(pairs)
+        if len(data) != len(pairs):
+            raise ValueError
+        return data
+
+    try:
+        parsed = json.loads(raw, object_pairs_hook=unique)
+        validator = Draft202012Validator(action_schema(payload)) if payload is not None else VALID
+        if not validator.is_valid(parsed):
+            raise ValueError
+        plan = parsed["plan"]
+        call = plan["action"] == "call"
+        if (call != bool(plan["calls"]) or ((call or plan["action"].startswith("recall_"))
+                and (plan["answer"] or plan["refs"])) or len(plan["answer"]) > 600):
+            raise ValueError
+        if payload is not None:
+            json.dumps(plan, ensure_ascii=False).encode("utf-8")
+            if (len(plan["calls"]) > 8 or len(plan["refs"]) > 8
+                    or any(len(c["argument"]) > 200 for c in plan["calls"])):
+                raise ValueError
+        return plan
+    except (TypeError, ValueError, RecursionError):
+        raise Rejected("invalid_plan") from None
 
 
 class State(TypedDict, total=False):
@@ -115,13 +146,17 @@ class Turn:
         self.repeat_repair = self.recall_repair = False
         self.start = monotonic()
         self.run_id = uuid4().hex
+        self.model_usage = {}
         self.meta = dict(run_id=self.run_id, model=model.model, provider=model.provider, snapshot=gateway.snapshot)
 
     def log(self, event, **info):
         row = dict(self.meta, event=event, ts_ms=int(time()*1000), elapsed_ms=elapsed(self.start),
                    session=fingerprint(self.session)[:16], round=self.rounds, tools_used=self.calls, **info)
-        self.trace.write(json.dumps(row, ensure_ascii=False) + "\n")
-        self.trace.flush()
+        if hasattr(self.trace, "record"):
+            self.trace.record(row)
+        else:
+            self.trace.write(json.dumps(row, ensure_ascii=False) + "\n")
+            self.trace.flush()
 
     def final(self, status, text, refs, error=None):
         rows = [self.evidence[r] for r in refs]
@@ -205,26 +240,21 @@ class Turn:
                  recall_actions=self.allowed_recall, evidence_count=len(self.evidence))
         started = monotonic()
         try:
-            async with asyncio.timeout(self.limits.model_timeout_s):
-                raw = await asyncio.to_thread(self.model.invoke, payload, self.limits.model_timeout_s)
+            if self.gate.snapshot == "game":
+                plan = await self.model.complete(self, payload)
+            else:
+                async with asyncio.timeout(self.limits.model_timeout_s):
+                    raw = await asyncio.to_thread(self.model.invoke, payload, self.limits.model_timeout_s)
+                plan = parse_action(raw)
+        except Rejected as exc:
+            self.log("rejected", error=str(exc))
+            return self.fallback(str(exc))
         except (TimeoutError, httpx.TimeoutException):
             return self.fallback("model_timeout")
         except (SignInError, httpx.HTTPError, OSError):
             return self.fallback("model_unavailable")
         except Exception:
             return self.fallback("model_error")
-        try:
-            parsed = json.loads(raw)
-            if not VALID.is_valid(parsed):
-                raise ValueError
-            plan = parsed["plan"]
-            call = plan["action"] == "call"
-            if (call != bool(plan["calls"]) or ((call or plan["action"].startswith("recall_"))
-                    and (plan["answer"] or plan["refs"]))
-                    or len(plan["answer"]) > 600):
-                raise ValueError
-        except (TypeError, ValueError):
-            return self.fallback("invalid_plan")
         self.log("decision", action=plan["action"], proposed=[c["name"] for c in plan["calls"]],
                  duration_ms=elapsed(started))
         return {"plan": plan}
@@ -362,7 +392,7 @@ class Turn:
                     result["answer"] += "\n合成库存依据 · " + row["source_id"] + "（营地与随身分开计数）"
         result["style"] = style
         usage = dict(rounds=self.rounds, tools=self.calls, elapsed_ms=elapsed(self.start),
-                     peak_input_chars=self.peak_input)
+                     peak_input_chars=self.peak_input, **self.model_usage)
         self.log("working", recent=len(self.working.recent), compressed=self.working.compressed,
                  pending=bool(self.working.pending), style_hit=bool(style))
         self.log("finish", status=result["status"], error=result["error"], sources=result["sources"],

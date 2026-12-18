@@ -69,8 +69,14 @@ local function Read(state, wanted)
     return rows
 end
 
-local modes = {chatgpt="AI 智能问答", simulation="模拟 · 本机核实", verified_evidence="正文降级 · 已核实",
+local modes = {chatgpt="AI 智能问答", compatible="兼容模型 · AI", simulation="模拟 · 本机核实", verified_evidence="正文降级 · 已核实",
     local_fallback="AI 回退 · 本机核实", ["local"]="本机提示"}
+local causes = {
+    model_busy="模型繁忙", circuit_open="模型连续失败，已暂缓调用", model_timeout="模型超时",
+    total_timeout="本轮时间已用完", token_budget="本轮用量已达预算", usage_unknown="未获得完整用量，已停止补查",
+    model_unavailable="模型不可用", invalid_plan="模型格式不符", round_budget="已达轮数上限",
+    tool_budget="已达工具上限", connect_failed="模型连接失败", rate_limited="请求过于频繁",
+}
 local function Present(state, job, reply)
     local now = Read(state, job.rows)
     for id, old in pairs(job.rows) do
@@ -110,7 +116,9 @@ local function Present(state, job, reply)
     end
     if next(needed) and #lines > 0 then lines[#lines+1] = "仅计已核实的物资和放置量，召唤现场仍需确认。" end
     if reply.answer ~= "" then lines[#lines+1] = reply.answer end
-    if reply.origin == "local_fallback" and not pages[1] then lines[#lines+1] = "AI 未完成，以上为本机核实的物资。" end
+    if reply.origin == "local_fallback" then
+        lines[#lines+1] = (causes[reply.reason] or "AI 未完成") .. "，仅保留已核实的内容。"
+    end
     local summary = table.concat(lines, "\n")
     if pages[1] then
         if summary ~= "" then
@@ -152,16 +160,17 @@ function M.Start(state, question, api)
         state.agent_job = nil
         if job.token then pcall(api.query, Packet(accepted and "ack" or "cancel"), function() end) end
     end
-    local function Fail()
+    local function Fail(reason)
         if not Current() then return job.close() end
         job.close()
-        api.publish({agent="智能问答未完成", fact="服务不可用、请求已过期或证据核实失败。可重试或使用离线问答。"})
+        api.publish({agent="智能问答未完成", fact=(causes[reason] or "服务不可用、请求已过期或证据核实失败") .. "。可稍后重试或使用离线问答。"})
     end
     function job.tick()
         if not Current() or api.clock() >= job.expires then Fail() end
     end
     local Send
     local function Handle(raw, success, status)
+        if status == 429 then return Fail("rate_limited") end
         assert(success and status == 200 and type(raw) == "string" and #raw <= 12288)
         local reply = json.decode(raw)
         assert(reply.protocol_version == 6 and reply.mod_version == Revision.mod_version
@@ -181,7 +190,7 @@ function M.Start(state, question, api)
             local data, accepted = Present(state, job, reply)
             job.close(accepted)
             api.publish(data)
-        else Fail() end
+        else Fail(reply.reason) end
     end
     Send = function(kind, fields)
         if not Current() or api.clock() >= job.expires then return Fail() end
