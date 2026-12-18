@@ -1,0 +1,35 @@
+services:
+  guide:
+    build: .
+    init: true
+    stop_signal: SIGINT
+    stop_grace_period: 90s
+    ports:
+      - "127.0.0.1:17654:17654"
+    environment:
+      PAIMON_V6_PARALLEL: "${PAIMON_V6_PARALLEL:-2}"
+      PAIMON_V6_STARTS_PER_MIN: "${PAIMON_V6_STARTS_PER_MIN:-20}"
+      PAIMON_V6_ROUNDS: "${PAIMON_V6_ROUNDS:-7}"
+      PAIMON_V6_TOOLS: "${PAIMON_V6_TOOLS:-8}"
+      PAIMON_V6_SECONDS: "${PAIMON_V6_SECONDS:-65}"
+      PAIMON_V6_MODEL_SECONDS: "${PAIMON_V6_MODEL_SECONDS:-18}"
+      PAIMON_V6_TOKEN_BUDGET: "${PAIMON_V6_TOKEN_BUDGET:-0}"
+      PAIMON_V6_CACHE: "${PAIMON_V6_CACHE:-48}"
+      PAIMON_V6_LOG_MB: "${PAIMON_V6_LOG_MB:-4}"
+      PAIMON_V6_SPANS: "${PAIMON_V6_SPANS:-0}"
+    volumes:
+      - state:/state
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-I", "-S", "-B", "-c", "import http.client as h; c=h.HTTPConnection('127.0.0.1',17654,timeout=3); c.request('GET','/health'); exit_code=int(c.getresponse().status != 200); c.close(); raise SystemExit(exit_code)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 45s
+      retries: 3
+volumes:
+  state: {}

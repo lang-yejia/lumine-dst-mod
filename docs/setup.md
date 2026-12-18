@@ -2,10 +2,10 @@
 
 [分支下载与 Mod 安装](../README.md#安装) · [English](../README.en.md) · [不用安装的演示](demo.md)
 
-以下命令面向 Windows x64 的 PowerShell，工作目录为解压或克隆后的仓库根目录。请使用 **`codex/paimon-phase7`**。整理时默认分支 `main` 仍是 0.45.1。
+以下命令面向 Windows x64 的 PowerShell，工作目录为解压或克隆后的仓库根目录。请使用当前预览分支，确认根目录含 [Dockerfile](../Dockerfile) 和 [v6 运维指南](operations.md)。以下克隆命令供分支发布后使用。
 
 ```powershell
-git clone --branch codex/paimon-phase7 --single-branch https://github.com/lang-yejia/lumine-dst-mod.git
+git clone --branch codex/paimon-phase8 --single-branch https://github.com/lang-yejia/lumine-dst-mod.git
 Set-Location lumine-dst-mod
 ```
 
@@ -63,11 +63,11 @@ py -3.12 -I -S -B -X utf8 services/paimon-guide/server.py --mode chatgpt --login
 py -3.12 -I -S -B -X utf8 services/paimon-guide/server.py --mode chatgpt
 ```
 
-在未启动服务时可用 `--mode chatgpt --list-models` 查看账号可用模型。在启动命令末尾加 `--chatgpt-model 模型名` 指定已授权选项。历史验收使用 `gpt-6-luna`，其他账号的可用模型可能不同。另有[兼容接口模式](../services/paimon-guide/README.md#可选-langgraph-模型模式)供 v3 至 v5 使用，`--mode model` 不注册 v6。
+在未启动服务时可用 `--mode chatgpt --list-models` 查看账号可用模型。在启动命令末尾加 `--chatgpt-model 模型名` 指定已授权选项。历史验收使用 `gpt-6-luna`，其他账号的可用模型可能不同。另有[兼容接口模式](../services/paimon-guide/README.md#可选-langgraph-模型模式)可显式使用 `--mode model`，v6 要求端点支持严格 JSON Schema。详见[模型、预算、诊断及容器部署](operations.md)。
 
 ## 3. 对照版本和入口
 
-在另一个 PowerShell 窗口查看 `Invoke-RestMethod http://127.0.0.1:17654/health`。服务只监听本机回环地址。核对响应中的 `content_rev`、[knowledge.json](../services/paimon-guide/knowledge.json) 和已安装 Mod 的 [bridge_revision.lua](../mod/lumine/scripts/paimon/bridge_revision.lua)。同为 0.48.0 的副本也可能包含不同的功能。
+另可通过 `/ready` 查看 v6 是否就绪，`/metrics` 查看脱敏汇总。请在另一个 PowerShell 窗口查看 `Invoke-RestMethod http://127.0.0.1:17654/health`。服务只监听本机回环地址。核对响应中的 `content_rev`、[knowledge.json](../services/paimon-guide/knowledge.json) 和已安装 Mod 的 [bridge_revision.lua](../mod/lumine/scripts/paimon/bridge_revision.lua)。同为 0.48.0 的副本也可能包含不同的功能。
 
 | 健康字段 | 能力或排查方法 |
 | --- | --- |

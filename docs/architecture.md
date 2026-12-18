@@ -1,6 +1,6 @@
 # 谁决定查什么，谁确认事实
 
-[技术导航](README.md) · [五问回放](demo.md) · [安装](setup.md) · [局限与复盘](evaluation.md)
+[技术导航](README.md) · [五问回放](demo.md) · [安装](setup.md) · [网关与诊断](operations.md) · [局限与复盘](evaluation.md)
 
 派蒙把三个问题分开处理。模型决定玩家在问什么、接下来读什么。手册提供版本化的玩法依据。游戏主线程读取当前角色和世界，决定哪些结果仍可显示。玩家保留保存记忆和追踪目标的决定权。
 
@@ -25,7 +25,7 @@ flowchart LR
         Graph --> Trace["本机 JSONL 轨迹"]
     end
     Bridge <-->|"异步轮询和按件回传"| API
-    Graph <-->|"Skill、问题、有限上下文与证据"| Model["可选云端模型"]
+    Graph <-->|"受约束动作"| Gate["v6 模型网关"] <--> Model["指定模型或模拟提供方"]
 ```
 
 左侧的离线问答独立工作。v6 的 MCP 进程只注册 `search_handbook` 和 `read_handbook`。模型看到的 `get_inventory` 由 [GameGateway](../services/paimon-guide/integrated.py) 接管，挂起等待 Lua 回传。独立 CLI 的 `before`、`after` 样本没有进入这条路径。
@@ -81,7 +81,7 @@ sequenceDiagram
 ```
 
 - [RPC 层](../mod/lumine/scripts/paimon/advisor.lua)检查单人房主、本机开关和窗口。服务检查版本、请求、令牌、物品、调用号、数据类型与范围。关闭、换分片或请求被取代，Lua 不显示迟到结果。
-- [图运行时](../services/paimon-agent/runtime.py)把 `decide` 接到 `recall`、`observe` 或 `verify`，再根据结果回到决策或结束。单轮上限为 7 次决策、8 次工具读取、总计 65 秒，单次模型预算 18 秒，工具预算 7 秒。v6 任务服务端保留至多 75 秒。
+- [图运行时](../services/paimon-agent/runtime.py)把 `decide` 接到 `recall`、`observe` 或 `verify`，再根据结果回到决策或结束。默认单轮上限为 7 次决策、8 次工具读取、总计 65 秒，单次模型预算 18 秒，工具预算 7 秒。v6 任务服务端保留至多 75 秒。
 - [证据层](../services/paimon-agent/evidence.py)校验本轮引用、来源版本与重要数字。候选标题不能作原文。证据完整而正文数字未通过时，可仅返回核算所需的来源。无证据的澄清和资料不足有独立动作。
 - [Lua 展示层](../mod/lumine/scripts/paimon/integrated.lua)按 `max(0, 需求 − 随身 − 已核实放置量)` 计算缺口。营地可取数另列，未知保留未知。数量足够仍可能需要核实夜间、大门或骨架。自然语言建议仍需玩家判断。
 

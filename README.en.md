@@ -1,6 +1,6 @@
 # Lumine · Journey Preview
 
-[简体中文](README.md) · [Five-question demo](docs/demo.md) · [Setup](docs/setup.md) · [Architecture](docs/architecture.md) · [Evaluation](docs/evaluation.md)
+[简体中文](README.md) · [Five-question demo](docs/demo.md) · [Setup](docs/setup.md) · [Architecture](docs/architecture.md) · [Operations](docs/operations.md) · [Evaluation](docs/evaluation.md)
 
 **Lumine 0.48.0** is a character mod for *Don't Starve Together*. It includes seven elemental combat styles, a skill tree powered by journey discoveries, a travel handbook, Paimon's journal, weapon and armor upgrades, collectible artifacts and an Aranara hut.
 
@@ -13,10 +13,10 @@
 
 ## Install the mod
 
-1. Get **`codex/paimon-phase7`** for the 0.48.0 preview. At the time of writing, the default `main` branch still contains 0.45.1. [Download this branch as a ZIP](https://github.com/lang-yejia/lumine-dst-mod/archive/refs/heads/codex/paimon-phase7.zip) and extract it, or select the branch on GitHub before choosing **Code → Download ZIP**. To use Git, run the following commands.
+1. On GitHub, select the preview branch that includes the [v6 gateway](services/paimon-guide/model_gateway.py) and [operations guide](docs/operations.md), then choose **Code → Download ZIP**. After that branch is published, you can also clone it directly.
 
    ```shell
-   git clone --branch codex/paimon-phase7 --single-branch https://github.com/lang-yejia/lumine-dst-mod.git
+   git clone --branch codex/paimon-phase8 --single-branch https://github.com/lang-yejia/lumine-dst-mod.git
    cd lumine-dst-mod
    ```
 
@@ -41,7 +41,7 @@ py -3.12 -I -B tools/setup-paimon.py --service --rag
 py -3.12 -I -S -B -X utf8 services/paimon-guide/server.py --mode mock
 ```
 
-Stop with Ctrl+C before switching modes. For live answers, replace `--mode mock` with `--mode chatgpt --login`. Sign in through the browser and omit `--login` on subsequent starts. Access depends on account permissions and available usage. The cloud model receives your question, limited context and selected evidence, which can include inventory counts. Keep private data out of prompts. See [data handling and sign-out](docs/setup.md#数据边界).
+Stage 8 adds an explicit OpenAI-compatible mode, local metrics, usage limits and optional Docker deployment. These additions have had static review only. Stop with Ctrl+C before switching modes. For live answers, replace `--mode mock` with `--mode chatgpt --login`. Sign in through the browser and omit `--login` on subsequent starts. Access depends on account permissions and available usage. The cloud model receives your question, limited context and selected evidence, which can include inventory counts. Keep private data out of prompts. See [data handling and sign-out](docs/setup.md#数据边界).
 
 Enable **派蒙本机向导服务** in the mod settings. The buttons coexist. Pressing Enter uses v3.
 

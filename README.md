@@ -1,6 +1,6 @@
 # 莹 · Lumine
 
-[English](README.en.md) · [看派蒙的五问演示](docs/demo.md) · [安装向导服务](docs/setup.md) · [系统架构](docs/architecture.md) · [验收与复盘](docs/evaluation.md)
+[English](README.en.md) · [看派蒙的五问演示](docs/demo.md) · [安装向导服务](docs/setup.md) · [系统架构](docs/architecture.md) · [模型网关与部署](docs/operations.md) · [验收与复盘](docs/evaluation.md)
 
 《饥荒联机版》角色模组，当前版本为 **0.48.0**，处于开发预览阶段。
 
@@ -14,14 +14,14 @@
 | 试用可选 AI | [从源码配置](docs/setup.md) · [选择提问入口](#可选-ai-分析) · [数据与隐私](docs/setup.md#数据边界) |
 | 阅读代码或参与开发 | [技术导航](docs/README.md) · [一次问答与记忆生命周期](docs/architecture.md) · [贡献与发布](CONTRIBUTING.md) |
 
-离线玩法默认可用。可选 AI 面向本机单人房主。第六阶段候选包的真实模型回放使用**模拟库存，五问完成四问**。其中一次模型超时，只返回手册。图形客户端和真实跨分片体验仍待手测。
+离线玩法默认可用。可选 AI 面向本机单人房主。第八阶段在 v6 增加兼容模型网关、用量预算和本机诊断，仅做静态核对。此前第六阶段候选包的真实模型回放使用**模拟库存，五问完成四问**。其中一次模型超时，只返回手册。图形客户端和真实跨分片体验仍待手测。
 
 ## 安装
 
-1. 本页对应 `codex/paimon-phase7` 分支的 0.48.0 预览版。整理时默认 `main` 仍为 0.45.1。可[下载本分支 ZIP](https://github.com/lang-yejia/lumine-dst-mod/archive/refs/heads/codex/paimon-phase7.zip) 后解压，或在 GitHub 分支菜单选中 `codex/paimon-phase7` 再点 **Code → Download ZIP**。使用 Git 时执行以下命令。
+1. 请在 GitHub 选择包含 [v6 模型网关](services/paimon-guide/model_gateway.py) 和 [运维指南](docs/operations.md) 的当前预览分支，再点 **Code → Download ZIP** 并解压。若使用 Git，待该分支发布后可执行下列命令。
 
    ```shell
-   git clone --branch codex/paimon-phase7 --single-branch https://github.com/lang-yejia/lumine-dst-mod.git
+   git clone --branch codex/paimon-phase8 --single-branch https://github.com/lang-yejia/lumine-dst-mod.git
    cd lumine-dst-mod
    ```
 

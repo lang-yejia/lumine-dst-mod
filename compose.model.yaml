@@ -1,0 +1,7 @@
+services:
+  guide:
+    command: ["--mode", "model"]
+    environment:
+      PAIMON_AI_BASE_URL: "${PAIMON_AI_BASE_URL:?Specify an HTTPS endpoint}"
+      PAIMON_AI_MODEL: "${PAIMON_AI_MODEL:?Specify one model}"
+      PAIMON_AI_API_KEY: "${PAIMON_AI_API_KEY:-}"

@@ -16,7 +16,7 @@
 
 `POST /v6/agent` 的 [任务适配器](integrated.py)接受 `start`、`poll`、`observe`、`ack` 与 `cancel`。独立的[状态图](../paimon-agent/runtime.py)依照 [Skill](../paimon-agent/SKILL.md)选择下一次只读操作。手册来自 stdio MCP。库存由游戏分次读取、回传，在展示前再次比对。`ack` 才使本轮上下文可供追问。长期目标由游戏界面单独确认，随角色保存。
 
-[服务路由](server.py)在 mock 和 chatgpt 模式尝试启用 v6。用 `/health` 确认 `agent_protocol` 为 6，检查 MCP 和 LangGraph 依赖。旧的 `tools/paimon-chatgpt.ps1` 可以辅助已有环境授权，但它不负责配齐 MCP 与语义检索资源。
+[服务路由](server.py)在 mock、chatgpt 和 model 模式尝试启用 v6。请同时查看 [网关配置和诊断](../../docs/operations.md)。用 `/health` 确认 `agent_protocol` 为 6，检查 MCP 和 LangGraph 依赖。旧的 `tools/paimon-chatgpt.ps1` 可以辅助已有环境授权，但它不负责配齐 MCP 与语义检索资源。
 
 ## AI 分析
 
@@ -76,7 +76,7 @@ py -3.12 -B -X utf8 tests/paimon_handbook.py -v
 
 ## 可选 LangGraph 模型模式
 
-兼容 Chat Completions 的 `--mode model` 可供 v3、v4、v5 使用，不注册 v6。完成 `--service` 依赖安装后，按实际端点调整示例中的地址和模型名。若端点需要 `PAIMON_AI_API_KEY`，请在当前进程通过本机密钥管理工具提供，勿写入脚本或命令历史。
+兼容 Chat Completions 的 `--mode model` 可供 v3 至 v6 使用。v6 需要支持严格 JSON Schema 的端点，默认禁止重定向和备用模型。完成 `--service` 依赖安装后，按实际端点调整示例中的地址和模型名。若端点需要 `PAIMON_AI_API_KEY`，请在当前进程通过本机密钥管理工具提供，勿写入脚本或命令历史。
 
 ```powershell
 $env:PAIMON_AI_BASE_URL = "http://127.0.0.1:8000/v1"

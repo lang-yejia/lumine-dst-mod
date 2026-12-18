@@ -1,6 +1,6 @@
 # 派蒙旅途向导
 
-[中文首页](../README.md) · [English](../README.en.md) · [五问回放](demo.md) · [从源码启动](setup.md) · [架构图](architecture.md) · [评估与复盘](evaluation.md)
+[中文首页](../README.md) · [English](../README.en.md) · [五问回放](demo.md) · [从源码启动](setup.md) · [架构图](architecture.md) · [部署与网关](operations.md) · [评估与复盘](evaluation.md)
 
 如果只想了解派蒙能做什么，先读[同一件物品的两次盘点](demo.md)。要看代码，可以顺着下面这条路径，跟一次「智能问答」从输入到显示。
 
